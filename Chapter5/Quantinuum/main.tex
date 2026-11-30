@@ -6,6 +6,18 @@
 \else
     \graphicspath{{Chapter5/Figs/Vector/}{Chapter5/Figs/}{Chapter5/Quantinuum/}{Chapter5/Quantinuum/figs/}}
 \fi
+\part{\aitext{Experiments on Trapped-Ion Quantum Computers}}
+\label{part:trapped_ion}
+
+So far in this thesis we have harnessed transformations to improve quantum algorithms in theory, with their costs measured in Pauli weights, qubit counts and Toffoli gates. In this part we go one step further and harness transformations on existing trapped-ion quantum computers. 
+
+We consider two families of transformations which have appeared throughout this thesis: dualities and Fourier transforms. In Part~\ref{part:fermion_mappings} we used dualities as a preprocessing step, mapping between different representations of the same physical system so that we could encode fermionic systems on qubit-based hardware. In Chapter~\ref{section:duality_scattering} we instead give dualities a dynamic role during the quantum computation: a duality defect transforms a local wavepacket into a non-local string-like excitation as it passes through. Part~\ref{part:boosting_qpe} revolved heavily around the QFT over $\mathbb{Z}_N$, which forms the backbone of QPE. In Chapter~\ref{section:nonabelian_hsp}, we explore the QFT over other finite groups $G$, where it transforms from a basis of elements of $G$ into the basis of irreducible representations of $G$, and forms a key step in solving the Hidden Subgroup Problem (HSP). 
+
+We present two contributions, each based upon a separate paper:
+\begin{enumerate}
+    \item \textbf{Scattering through duality defects} (Chapter~\ref{section:duality_scattering}): Using Quantinuum's H2 trapped-ion quantum computer, we simulate a lattice analogue of monopole scattering. We prepare wavepackets and evolve them through duality defects, observing perfect transmission as the particles become string-like excitations. In the cluster model, the excitations enter a symmetry-protected topological phase, vanishing from the original local observables while remaining visible in non-local string-order measurements. Hence, by harnessing duality transformations we experimentally demonstrate what happens to the apparently missing particles in a lattice analogue of the magnetic monopole paradox. We also introduce a simple resource-efficient wavepacket preparation protocol that avoids discarding shots.
+    \item \textbf{Solving a non-abelian hidden subgroup problem} (Chapter~\ref{section:nonabelian_hsp}): Using IonQ's Forte trapped-ion quantum computer, we demonstrate the first end-to-end experimental solution to the Non-Abelian HSP on a quantum computer. We consider the $q$-hedral groups, which interpolate between the dihedral and affine groups, and implement strong Fourier sampling in an adapted basis, strong Fourier sampling of adjacent pairs and forgetful abelian sampling. Our results confirm that the choice of basis within each irrep is crucial in practice as well as asymptotically, with a single gate making the difference between the hidden subgroup being recoverable or not. Furthermore, at low query counts the noisy hardware achieves a higher success probability than an optimised classical algorithm with access to a perfect oracle.
+\end{enumerate}
 
 \chapter{Monopoles, Scattering and Generalized Symmetries on a Quantum Computer}
 \label{section:duality_scattering}
@@ -28,7 +40,7 @@ Here, we implement this strategy on Quantinuum's H2 quantum computer~\cite{PhysR
 
 Beyond the duality-defect setting, our novel wavepacket preparation protocol is a useful primitive in its own right. It ensures every shot provides physically meaningful data and it requires no variational optimization of the excited many-body state. This simplicity makes it a natural starting point for future dynamics experiments.
 
-In the following, we introduce the wavepacket preparation protocol in Section~\ref{section:localized_wavepacket} and construct the lattice models with duality defects in Section~\ref{section:nonlocalwavepacket}. The hardware implementation and measured scattering dynamics are presented in Sections~\ref{section:hardwareimplementation} and~\ref{section:results}, respectively.
+In the following, we introduce the wavepacket preparation protocol in Section~\ref{section:localized_wavepacket} and construct the lattice models with duality defects in Section~\ref{section:nonlocalwavepacket}. The hardware implementation and measured scattering dynamics are presented in Sections~\ref{app:experimental_implementation} and~\ref{section:results}, respectively.
 
 \section{Momentum-resolved wavepacket preparation}
 \label{section:localized_wavepacket}
@@ -95,7 +107,7 @@ In the cluster-model construction, we begin with two interleaved Ising chains, e
 $$\text{Cluster:}\,2\times\mathrm{PM} \;\xrightarrow{\,2\times\mathrm{KW}\,}\; 2\times\mathrm{KW\!-\!dual\ Ising} \;\xrightarrow{\mathrm{KT}}\; \mathrm{SPT}.$$
 A wavepacket created locally in the PM region first becomes a domain-wall wavepacket in the FM region and then a string excitation in the SPT region. Unlike the Ising construction, the second defect does not restore the excitation’s original local representation. Instead, the propagating excitation becomes {\it{invisible}} to the original local spin observable while remaining detectable through the nonlocal string order parameter.
 
-\paragraph{Ising Model: conversion into a domain wall}
+\subsubsection{Ising Model: conversion into a domain wall}
 The explicit Hamiltonian is
 $$H_{\mathrm I}=H_{\mathrm p}^{(1)}[\Lambda_{\mathrm{out}}]+H_{\mathrm{dw}}^{(1)}[\Lambda_{\mathrm{mid}}]
 +H_{\mathrm{im}}^{(L)}
@@ -135,7 +147,7 @@ The two regions describe the same underlying excitation in different sectors. \a
 
 Because the KW duality preserves the spectrum and dynamics of the original model, the ideal construction predicts perfect transmission across both defect sites. The outgoing state is not a different wavepacket created at the boundary, but the dual representation of the incident excitation. The wavepacket subsequently encounters a second KW defect; crossing this interface reverses the transformation and returns the excitation to a local representation. The full trajectory therefore realises a particle-to-string-to-particle scattering sequence.
 
-\paragraph{Cluster model: conversion into an SPT string excitation}
+\subsubsection{Cluster model: conversion into an SPT string excitation}
 In the Ising construction, the outgoing domain wall requires a non-local superposition of operators for direct preparation but remains detectable through a local order parameter. We now introduce a three-region model that separates propagation from local visibility more sharply: after crossing the second defect, the excitation propagates on top of the cluster state and is detected through non-local string-order parameters rather than the original local observables:
 
 $$
@@ -178,18 +190,6 @@ Applying this transformation to the pair of interleaved open-boundary Ising chai
 \aitext{The $H_{\mathrm{SPT}}$ cluster model realises a one-dimensional $\mathbb{Z}_2\times \mathbb{Z}_2$ SPT phase whose ground state at $g=0$ is the cluster state.} This SPT phase extends to $g<1$, where the ground state is no longer the simple fixed-point cluster state. \aitext{A wavepacket created locally in $H_{\mathrm{p}}$ first becomes a domain wall in $H_{\mathrm{dw}}$ and then a non-local string excitation propagating through the SPT phase in $H_{\mathrm{SPT}}$.} Unlike the Ising construction, the two defects implement different transformations, so the outgoing excitation does not return to its original local description.
 
 This construction provides a direct experimental test of whether a particle that disappears from local observables has been destroyed or has instead entered a non-local sector. Before reaching the second defect, the wavepacket can be tracked using the original local observables. \aitext{After entering $H_{\mathrm{SPT}}$, the same propagating excitation cannot be detected by the original local observables but is detected using the non-local string order inherited from the duality transformation.}
-
-\paragraph{Experimental implementation}
-\label{section:hardwareimplementation}
-To implement the scattering dynamics of both models on quantum hardware, we
-\begin{enumerate}
-    \item prepare an approximation to the many-body ground state,
-    \item excite a local wavepacket on top of this background,
-    \item evolve the wavepacket through the duality defects, and
-    \item measure the outgoing excitation using the appropriate local or non-local observable.
-\end{enumerate}
-Each step is adapted to reduce the circuit depth and measurement cost on current quantum hardware as discussed in Appendix~\ref{app:experimental_implementation}.
-
 
 
 %%%%%%%%%%%%%%% FIG 3 %%%%%%%%%%%%%%%
@@ -278,7 +278,7 @@ Strings terminating on sites of the same parity commute qubit-wise. Therefore, s
     Z_{I_R}\prod_{\substack{j=I_R+1\\ j-I_R\ \text{odd}}}^{L-2} Z_{j}X_{j+1} \;\text{ and }\;  X_{I_R}\prod_{\substack{j=I_R+1\\ j-I_R\ \text{odd}}}^{L-2} X_{j}Z_{j+1}\,.
 \end{equation}
 The non-local wavepacket can therefore be reconstructed with two measurement circuits per evolution time.
-\section{Optimal Central Momentum}
+\subsection{Optimal Central Momentum}
 \label{app:optimalk}
 For the Ising model, we choose the optimal $k_0$ to minimise the spread of the group velocities within the wavepacket. In the idealised case this would be given by $\arccos g$, however due to the localisation of our wavepacket this is no longer optimum. Using the dispersion relation for the Ising model we numerically calculated the optimum $k_0$ for our wavepacket width to be given by $\tilde k_0 = \frac{2\pi }{M}k_0=0.44\pi$.
 
@@ -352,7 +352,7 @@ The central momentum of these wavepackets is therefore $\tilde k =\frac{4\pi}{M}
     \label{fig:clustermodel}
 \end{figure*}
 
-\subsection{Results}
+\section{Results}
 \label{section:results}
 We now test the defining prediction of duality-defect scattering: whether a wavepacket continues through the interface while changing from a local excitation into a domain-wall or string excitation. 
 
