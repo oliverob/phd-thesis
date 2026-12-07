@@ -8,6 +8,61 @@
 \fi
 % ******************************* Thesis Appendix A ****************************
 \chapter{Hybrid Mappings} 
+\section{Bravyi-Kitaev Set Algorithms}
+\label{appendix:bkalgorithms}
+Here we present three simple algorithms for generating the update, parity, and flip sets used in the Bravyi-Kitaev mapping. We use the binary representation: $\alpha = \alpha_{l-1}\ldots \alpha_0$ and $\beta = \beta_{l-1}\ldots \beta_0$, where index $0$ denotes the most significant bit, define $\prec$ to represent the partial ordering of the Fenwick tree, and take fermionic modes to be zero-indexed.
+
+\begin{algorithm}[htbp]
+\caption{\textsc{GenerateUpdateSet}\label{GenerateUpdateSet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$, Number of fermionic modes: $M$}
+\Ensure{Update Set $U_{\alpha}$}
+\State updateSet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\State $\beta \gets \alpha$
+\For{$i$ counting from $0$ to $l-1$}
+    \If{$\alpha_i$ is $0$}
+        \State $\beta \gets \beta_{l-1}\ldots\beta_{i+1}1\beta_{i-1}\ldots\beta_0$
+        \If{$\beta < M$}
+            \State Add $\beta$ to updateSet
+        \EndIf
+    \EndIf
+\EndFor
+
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+    \caption{\label{GenerateParitySet}\textsc{GenerateParitySet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$}
+\Ensure{Parity Set $P_{\alpha}$}
+\State paritySet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\For{$i$ counting down from $l-1$ to $0$}
+    \If{$\alpha_i$ is $1$}
+        \State $\beta \gets \alpha_{l-1}\alpha_{l-2}\ldots\alpha_{i+1}01\ldots 1$
+        \State Add $\beta$ to paritySet 
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}[htbp]
+    \caption{\label{GenerateFlipSet}\textsc{GenerateFlipSet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$}
+\Ensure{Flip Set $F_{\alpha}$}
+\State flipSet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\State $i \gets 0$
+\While{$\alpha_i$ is $1$}
+    \State $\beta \gets \alpha_{l-1}\ldots \alpha_{i+1}0\alpha_{i-1} \ldots \alpha_0$
+    \State Add $\beta$ to flipSet
+    \State $i \gets i + 1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+\pagebreak
 \section{Steiner Tree Solver}
 \label{section:SCIPJACK}
 In our analysis we evaluate the performance of different mappings on a square-lattice qubit architecture. Some mappings require 2-qubit gates to be performed on non-neighbouring qubits and so we need additional SWAP gates. Calculating the optimum choice of SWAP gates requires finding the minimum path length required to connect all the qubits involved in a given fermionic operation. This is an example of an NP-hard problem known as the Steiner Tree problem:
