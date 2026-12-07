@@ -5,7 +5,7 @@ LaTeX thesis (Cambridge PhD template). Main file `thesis.tex`, macros in `Preamb
 Structure: Chapter 1 Introduction (outside any part), then three parts. Each part opens with `\part{...}` followed by unnumbered opener text (no figures, equations or tables there, since they would be numbered under the previous chapter).
 - Part I Fermion-to-qubit mappings (`Chapter2/`): Background · Hybrid mappings · Local JW on the torus
 - Part II Coherently boosting QPE (`Chapter3/` and `Chapter4/`): Background · Piecewise QSVT · BSI-QPE · Quantum Metropolis sampling revived
-- Part III Trapped-ion experiments (`Chapter5/`): non-abelian HSP on IonQ · duality defects on Quantinuum
+- Part III Trapped-ion experiments (`Chapter5/`): duality defects on Quantinuum · non-abelian HSP on IonQ (no Background chapter, see below)
 
 **Each part is a mini thesis.** Follow this pattern for every part, including new ones and any restructuring:
 1. Part opener (after `\part`): the motivation for the part and its contributions, kept short. No figures, equations or tables.
@@ -13,6 +13,8 @@ Structure: Chapter 1 Introduction (outside any part), then three parts. Each par
 3. The research chapters, each with its own introduction and discussion/conclusion.
 
 Background for a part belongs in that part's Background chapter, not in Chapter 1 and not inside a single research chapter.
+
+**Exception: Part III has no Background chapter.** Its two chapters are independent experiments with no shared background, so each keeps its own background section after its introduction. Do not create a Part III Background chapter. Where a Part III chapter relies on material already covered in an earlier part (e.g. Kramers-Wannier duality and MPOs in Part I's Background), cross-reference it rather than repeating it.
 
 The folder names `ChapterN/` are historical and now correspond to parts. Part labels are `part:*`. Chapters promoted from former sections kept their `section:*` labels (e.g. `section:hybrid_mappings` is a chapter), so check what a label points to before writing "Section"/"Chapter"/"Part" in front of `\ref`.
 

@@ -283,7 +283,14 @@
 \usepackage[export]{adjustbox} % valign=c for inline IPE diagrams in PEPO section
 
 % Quantum circuits (yquant). Must be loaded before the custom shapes below, which build on yquant-circle.
-\usetikzlibrary{fit,quotes,arrows,arrows.meta,positioning,backgrounds,calc,shapes.geometric}
+\usetikzlibrary{fit,quotes,arrows,arrows.meta,positioning,backgrounds,calc,shapes.geometric,decorations.pathmorphing}
+% Styles for the PEPO lattice diagrams of Chapter 2 (vertex tensors, physical fermionic legs, Pauli labels on edges)
+\tikzset{
+    pepo grey/.style={circle, draw, fill=gray!35, minimum size=7pt, inner sep=0pt},
+    pepo white/.style={circle, draw, fill=white, minimum size=7pt, inner sep=0pt},
+    pepo phys/.style={decorate, decoration={snake, amplitude=0.7pt, segment length=3pt}},
+    pepo pauli/.style={fill=white, inner sep=0.8pt, font=\scriptsize},
+}
 % breqn makes | and : loop forever inside TikZ pictures (e.g. \ket or $M:\ket{0}$ in yquant circuits); restore the normal | and : there
 \tikzset{every picture/.append style={execute at begin picture={\mathcode`\|="026A\relax\mathcode`\:="303A\relax}}}
 \usepackage[compat=0.6]{yquant}

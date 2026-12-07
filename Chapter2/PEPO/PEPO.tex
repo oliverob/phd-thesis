@@ -24,14 +24,7 @@ The GHZ tensor is defined as:
     \includegraphics[page=2,trim={0 2 0 0}]{IPE_figs.pdf} := \sum_{c} \langle c|_s (c|_l (c|_r.
     \label{eq:GHZ}
 \end{equation}
-where $l$ and $r$ label the left and right virtual fermionic legs of the tensor and $s$ labels the physical spin leg. Every tensor must be drawn with an arrow which dictates what is left and right, but as we work on arbitrary graphs, no spin structure is needed. Curved brackets will be used to denote fermionic degrees of freedom, while the usual bra-ket notation will be used for the qubit degrees of freedom. We can consider curved brackets to be defined in terms of creation operators acting on the vacuum with $|1) = c^{\dagger}|\Omega), |0) = |\Omega)$ and hence:
-\begin{equation}
-    |a)|b) = (-1)^{ab}|b)|a),\quad \text{Tr}( |a) (b|) = (-1)^{ab}.
-\end{equation}
-Throughout this work we refer to the fermionic $\invbreve X$ and $\invbreve Z$ operators which we define as:
-\begin{equation}
-   \invbreve{X} = \sum_a |a+1) (a|, \quad \invbreve{Z} = \sum_a (-1)^a |a) (a|.
-\end{equation}
+where $l$ and $r$ label the left and right virtual fermionic legs of the tensor and $s$ labels the physical spin leg. Every tensor must be drawn with an arrow which dictates what is left and right, but as we work on arbitrary graphs, no spin structure is needed. \aitext{Curved brackets denote fermionic degrees of freedom and the usual bra-ket notation denotes qubits, and we use the fermionic $\invbreve X$ and $\invbreve Z$ operators of Eqn~\eqref{eq:fermionic_XZ} (Section~\ref{section:graded_tn}).}
 We study the symmetries given by applying products of these operators to the GHZ tensors: 
 \begin{align}
     \includegraphics[page=7,trim={0 2 0 0}]{IPE_figs.pdf} &= \includegraphics[page=4,trim={0 2 0 0}]{IPE_figs.pdf} = \sum_{c} \langle c|_s (c|_l (c|_r ZX \invbreve{X}_l \invbreve{X}_r \\
@@ -72,6 +65,7 @@ A single fermionic creation/annihilation operator will be mapped to a string of 
 It can be seen from the symmetries of our tensors that our construction on a general graph without a defect is an explicit PEPO representation of the BKSF mapping \cite{bravyi_fermionic_2002}.  Therefore, due to the equivalence of 2D fermionic encodings shown by \cite{chen_equivalence_2023} it is possible to reconstruct any existing 2D fermion-to-qubit mapping through a particular choice of $G$, internal orderings, single qubit gates and majorana repairing. Further the inclusion of the $\invbreve X$ defect allows for the representation of tree-based mappings such as the Bravyi-Kitaev Fast Mapping \cite{bravyi_fermionic_2002}. 
 
 \section{1D Construction}
+\label{section:pepo_1d}
 On a 1D cycle graph, our construction turns out to be equivalent to the Jordan-Wigner mapping composed with the Kramers–Wannier duality. We will use this as an example to illustrate our formalism. Further insight into how 1D boundary conditions map charge sectors can be found in Appendix D of \cite{Shukla_2020}.
 
 The 1D PEPO is an MPO formed of interleaved GHZ tensors and 3-degree vertex tensors. The mappings of fermionic $\invbreve{Z}$ and $\invbreve{X}\invbreve{X}$ operations can be inferred from the invariance of the MPO under the following operations:
@@ -89,12 +83,12 @@ The charge sector mapped by a boundary condition is determined by the sign produ
 
 \allowdisplaybreaks
 \begin{align}
-    &\bra{s}(E|  \sigma_n|V_v)|V_p) \prod_i X_i = \bra{s}\prod_i X_i(E|  \sigma_n|V_v)|V_p)\\
-    &= \bra{s}(E|Y_1X_2Y_3 \ldots X_{n-2}Y_{n-1} X_n \sigma_n|V_v)|V_p) \\
-    &= \bra{s}(E|Y_1 X_n \sigma_n|V_v)|V_p) \\
-    &= \begin{cases}-\bra{s}(E|X_n \sigma_n Y_1 |V_v)|V_p) & \sigma \text{ is even}\\\bra{s}(E|X_n \sigma_n Y_1 |V_v)|V_p) & \sigma \text{ is odd}\end{cases} \\
-    &= \begin{cases} -\bra{s}(E| \sigma_n |V_v)|V_p) & \sigma =I\\\bra{s}(E|  \sigma_n|V_v)|V_p) & \sigma =Z\\\bra{s}(E| \sigma_n |V_v)|V_p) & \sigma =X\\
-    -\bra{s}(E| \sigma_n |V_v)|V_p) & \sigma =Y \end{cases}
+    &\bra{s}(E|  \sigma_M|V_v)|V_p) \prod_i X_i = \bra{s}\prod_i X_i(E|  \sigma_M|V_v)|V_p)\\
+    &= \bra{s}(E|Y_1X_2Y_3 \ldots X_{M-2}Y_{M-1} X_M \sigma_M|V_v)|V_p) \\
+    &= \bra{s}(E|Y_1 X_M \sigma_M|V_v)|V_p) \\
+    &= \begin{cases}-\bra{s}(E|X_M \sigma_M Y_1 |V_v)|V_p) & \sigma \text{ is even}\\\bra{s}(E|X_M \sigma_M Y_1 |V_v)|V_p) & \sigma \text{ is odd}\end{cases} \\
+    &= \begin{cases} -\bra{s}(E| \sigma_M |V_v)|V_p) & \sigma =I\\\bra{s}(E|  \sigma_M|V_v)|V_p) & \sigma =Z\\\bra{s}(E| \sigma_M |V_v)|V_p) & \sigma =X\\
+    -\bra{s}(E| \sigma_M |V_v)|V_p) & \sigma =Y \end{cases}
 \end{align}
 The twist produced by a boundary condition under a translation is calculated by shifting over each physical leg above and below the MPO, and considering the necessary operators produced on the physical legs by moving the boundary condition to the new boundary. For example, translating the $\invbreve Z$ boundary condition produces a $\invbreve Z$ twist on a fermionic physical leg:
 \begin{equation}
@@ -130,8 +124,10 @@ Hence, the $\invbreve Z$ and $\invbreve Z\invbreve X$ boundary conditions map bo
 We note that using our formalism the boundary conditions are sensitive to their placement in the MPO. For example, in 1D the $\invbreve{Y}$ boundary condition to the right of a 3-degree vertex tensor is similar to a $\invbreve{X}$ boundary condition to the left of a 3-degree vertex tensor. For consistency we always refer to the boundary condition as acting to the left of the 3-degree vertex tensor.
 
 \section{2D Construction}
+\label{section:squarelatticePEPO}
 For any planar graph $G$ on an orientable manifold, there will be a natural choice for the orientations of the vertex tensors. In this section we exemplify our mapping using the square lattice. In the bulk, our PEPO is similar to the one constructed in \cite{Shukla_2020} and consists out of two simple tensors, a GHZ tensor and a 5-degree vertex tensor, arranged on the edges and vertices of a square lattice. On every plaquette, the symmetries impose a gauge condition upon the spin system:
 \begin{equation}
+    \label{eq:plaquette_gauge}
     \includegraphics[valign=c,page=22]{IPE_figs.pdf} = \includegraphics[valign=c,page=43]{IPE_figs.pdf}.
 \end{equation}
 The number of vertices is exactly equal to the number of edges minus the number of plaquettes, this is the complete set of gauge conditions, if it were not for the fact that two of them are not independent. Of course, the two missing gauge conditions are the ones winding around the torus.  These are given by loops of spin operators along the horizontal ($X_H$, magenta) and vertical ($X_V$, green) directions:
@@ -174,32 +170,514 @@ Below is an example of a PEPO with a $\invbreve Z_H$ boundary condition and an $
 We have made the choice of a square lattice to illustrate the mapping of topological sectors. This choice is not necessary to reproduce the results of Table \ref{tab:torus_mapping}, and suitable definitions of boundary conditions/charge sectors/twists on other 2D lattices (e.g. Kagome or honeycomb) will produce identical results.
 
 \section{Unitarity}
+\label{section:pepo_unitarity}
 In this section we discuss how our mappings are made unitary by treating the defect boundary condition as an additional degree of freedom.
 
-The 1D MPO is unitary as the Fock basis is mapped one-to-one onto a spin basis. We can represent the fermionic state $|f_0f_1\ldots f_n)$ in the stabiliser formalism:
+The 1D MPO is unitary as the Fock basis is mapped one-to-one onto a spin basis. We can represent the fermionic state $|f_0f_1\ldots f_{M-1})$ in the stabiliser formalism:
 \begin{equation}
-    \{I, (-1)^{f_0} \invbreve{Z}_0, \ldots, (-1)^{f_{n-1}}\invbreve{Z}_{n-1}, (-1)^{f_n}\invbreve{Z}_{n}\}.
+    \{I, (-1)^{f_0} \invbreve{Z}_0, \ldots, (-1)^{f_{M-1}}\invbreve{Z}_{M-1}\}.
 \end{equation}
 The MPO with $d$ odd defects maps this to:
 \begin{equation}
-    \{I, (-1)^{d+1}\textstyle{\prod_i X_i}, (-1)^{f_0} Z_0Z_1, \ldots, (-1)^{f_{n-1}}Z_{n-1}Z_{n}, (-1)^{f_n+d}Z_{n}Z_0\},
+    \{I, (-1)^{d+1}\textstyle{\prod_i X_i}, (-1)^{f_0} Z_0Z_1, \ldots, (-1)^{f_{M-2}}Z_{M-2}Z_{M-1}, (-1)^{f_{M-1}+d}Z_{M-1}Z_0\},
     \label{eq:stabiliser_1d_pepo_spin_d}
 \end{equation}
-where the additional $(-1)^{d+1}\prod_i X_i$ stabiliser comes from the degenerate mapping of the identity due to the symmetries of the MPO. Multiplying all the $Z_{i}Z_{i+1}$ stabilisers together gives $(-1)^{\sum_i^n f_n + d}I$. As $-I$ only stabilises the empty set, there is a unique choice of boundary condition which gives a non-empty result, simplifying \eqref{eq:stabiliser_1d_pepo_spin_d} to:
+where the additional $(-1)^{d+1}\prod_i X_i$ stabiliser comes from the degenerate mapping of the identity due to the symmetries of the MPO. Multiplying all the $Z_{i}Z_{i+1}$ stabilisers together gives $(-1)^{\sum_{i=0}^{M-1} f_i + d}I$. As $-I$ only stabilises the empty set, there is a unique choice of boundary condition which gives a non-empty result, simplifying \eqref{eq:stabiliser_1d_pepo_spin_d} to:
 \begin{equation}
-    \{I, (-1)^{\sum_{i}^{n}f_i+1}\textstyle{\prod_i X_i}, (-1)^{f_0} Z_0Z_1, \ldots, (-1)^{f_{n-1}}Z_{n-1}Z_{n}\}.
+    \{I, (-1)^{\sum_{i=0}^{M-1}f_i+1}\textstyle{\prod_i X_i}, (-1)^{f_0} Z_0Z_1, \ldots, (-1)^{f_{M-2}}Z_{M-2}Z_{M-1}\}.
     \label{eq:stabiliser_1d_pepo_spin}
 \end{equation}
-These $n$ independent generators uniquely specify an $n$ spin state parameterised by $(\sum_{i}^{n}f_i+1, f_0,\ldots, f_{n-1})$. Therefore, each element in $n$-mode Fock space is mapped to a unique $n$ spin state, and vise versa.
+These $M$ independent generators uniquely specify an $M$ spin state parameterised by $(\sum_{i=0}^{M-1}f_i+1, f_0,\ldots, f_{M-2})$. Therefore, each element in $M$-mode Fock space is mapped to a unique $M$ spin state, and vise versa.
 
 We can easily extend these ideas to 2D. For a square lattice on a torus each $\invbreve{Z}_i$ generator is mapped to $ZZZZ_i$ (a $Z$ on each edge adjacent to the $i$-th vertex), and the identity is mapped to itself, local gauge conditions around each plaquette $G_i$, and 2 non-local generators around the non-contractible loops ($X_V$, $X_H$):
 \begin{equation}
-    \{I, (-1)^{d+1}X_V, (-1)^{d+1}X_H,G_0,\ldots G_{p-1}, (-1)^{f_0} ZZZZ_0, \ldots,  (-1)^{f_n+d} ZZZZ_{n}\}
+    \{I, (-1)^{d+1}X_V, (-1)^{d+1}X_H,G_0,\ldots G_{p-1}, (-1)^{f_0} ZZZZ_0, \ldots,  (-1)^{f_{M-1}+d} ZZZZ_{M-1}\}
     \label{eq:stabiliser_2d_pepo_spin_d}
 \end{equation}
-where there are $p$ plaquettes and $n$ fermionic modes (vertices). The $(-1)^{\sum_{i}^{n-1}f_i}ZZZZ_n$ generator can be constructed from a product of the first $n-1$ vertices so it is necessary to take $d = \sum_{i}^{n}f_i$ to stabilise a non-empty set. As there are the same number of plaquettes as vertices, there are $2n$ independent generators, and hence a unique $2n$ spin state is specified. This unique state is again parameterised by $(\sum_{i}^{n}f_i+1, f_0,\ldots, f_{n-1})$, and hence each element in $n$-mode Fock space is mapped to a unique $2n$ spin state. Therefore, this is a unitary mapping between the $n$-mode Fock space and a gauge constrained subspace of $2n$ spins.
+where there are $p$ plaquettes and $M$ fermionic modes (vertices). The $(-1)^{\sum_{i=0}^{M-2}f_i}ZZZZ_{M-1}$ generator can be constructed from a product of the first $M-1$ vertices so it is necessary to take $d = \sum_{i=0}^{M-1}f_i$ to stabilise a non-empty set. As there are the same number of plaquettes as vertices, there are $2M$ independent generators, and hence a unique $2M$ spin state is specified. This unique state is again parameterised by $(\sum_{i=0}^{M-1}f_i+1, f_0,\ldots, f_{M-2})$, and hence each element in $M$-mode Fock space is mapped to a unique $2M$ spin state. Therefore, this is a unitary mapping between the $M$-mode Fock space and a gauge constrained subspace of $2M$ spins.
 
 In the above discussion it is crucial that we were able to chose our boundary condition $d$ dependant on the state we were mapping, or else half of the Fock space would have been mapped to nothing. Therefore, it is essential to include this boundary condition as a degree of freedom on the spin side of the mapping in order to achieve unitarity. 
+
+\section{Constructing fermion-to-qubit mappings}
+Our fermionic PEPO construction can capture many existing fermion-to-qubit mapping schemes through choosing the correct graph and vertex orderings. In this section, we demonstrate the PEPO representation of the Bravyi-Kitaev mapping, the Hybrid mapping (Chapter~\ref{section:hybrid_mappings}) and the Derby-Klassen compact mapping. We go on to discuss how one can easily use our framework to extend and modify existing mappings using the Hubbard model as our central example. Finally, we demonstrate how our framework easily highlights the relationship between fermion-to-qubit mappings and twist-defects in the surface code.
+
+\subsection{Bravyi-Kitaev Mapping}
+\label{section:pepo_bk}
+\aitext{The odd defect allows our PEPO to represent tree-based mappings, and the clearest example is the Bravyi-Kitaev mapping (Section~\ref{section:bravyi-kitaev}).}
+\aitext{We recover it through four choices, shown in Figure~\ref{fig:pepo_bk}:}
+\begin{enumerate}
+    \item \aitext{\textbf{Graph:} we take the Fenwick tree on $M$ modes, with one vertex for each fermionic mode.}
+    \item \aitext{\textbf{Qubits:} we relate every edge to the vertex directly downstream of it, so the qubit of mode $i$ sits on the edge joining $i$ to its parent.}
+    \item \aitext{\textbf{Ordering:} we choose a descending clockwise ordering on every vertex.}
+    \item \aitext{\textbf{Defect:} we add a controlled defect boundary condition (Section~\ref{section:pepo_unitarity}) on the first anti-clockwise edge of the root vertex, and this edge carries the qubit of the root mode.}
+\end{enumerate}
+\aitext{With these choices, a fermionic $\invbreve Z_i$ on the physical leg of vertex $i$ is mapped to $Z$ on the qubit of mode $i$ and on the qubits of its children, which form its Flip set $F_i$.}
+\aitext{Hence, each qubit stores the parity of the modes in its subtree, exactly as in the Bravyi-Kitaev mapping.}
+
+\aitext{Now consider a fermionic $\invbreve X$ acting on the physical leg of vertex $i$.}
+\aitext{We can pull it through the vertex tensor to the upstream virtual leg as $i\invbreve Y$, leaving a $\invbreve Z$ on each child edge.}
+\aitext{These come out to act as $Z$ on the Flip set $F_i$.}
+\aitext{The fermionic excitation then continues to propagate up the tree.}
+\aitext{It leaves an $X$ on the qubit of every edge it passes directly through, and a $Z$ on every child of these vertices that lies clockwise of its path.}
+\aitext{As the ordering is descending, these are exactly the children with smaller labels, and together with $F_i$ they make up the Parity set $P_i$.}
+\aitext{Finally, the excitation reaches the controlled defect (which is identified with the root mode), where it exits leaving an $X$ on the root qubit.}
+\aitext{The qubits it passes through are those of mode $i$ and its Update set $U_i$, with the root qubit last, so $\invbreve X_i$ is mapped to $X_{U_i} X_i Z_{P_i}$.}
+
+\aitext{For example, take mode $101$ in Figure~\ref{fig:pepo_bk}.}
+\aitext{Its Flip set is $\{100\}$, and on its way up to the root the excitation passes $011$, which lies clockwise of its path.}
+\aitext{Therefore, $\invbreve X_{101}$ is mapped to $X_{111} X_{101} Z_{100} Z_{011}$, in agreement with the Update and Parity sets of mode $101$ in Figure~\ref{fenwick_trees}.}
+\aitext{The second Majorana operator then follows directly: as $\invbreve Y_i$ is proportional to $\invbreve X_i \invbreve Z_i$, it is mapped to $X_{U_i} Y_i Z_{P_i/F_i}$ up to a phase, and together these reproduce the Bravyi-Kitaev operators of Section~\ref{section:bravyi-kitaev}.}
+% TODO: fix the phase of the \invbreve Y_i image against the convention in Eqn~\eqref{eq:fermionic_XZ}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=44, width=0.8\textwidth]{IPE_figs.pdf}
+    \caption{\aitext{The Bravyi-Kitaev mapping on $M=8$ modes as a PEPO on the Fenwick tree.} \aitext{Every edge carries the label of the vertex directly downstream of it, which is the mode whose qubit it holds.} \aitext{The vertex tensors use a descending clockwise ordering, and the controlled defect sits on the first anti-clockwise edge of the root $111$, which carries the root qubit.}}
+    \label{fig:pepo_bk}
+\end{figure}
+
+\subsection{\aitext{Hybrid mapping}}
+\label{section:pepo_hybrid} 
+\aitext{Once we have a PEPO representation of the Bravyi-Kitaev mapping, the Hybrid mapping of Chapter~\ref{section:hybrid_mappings} becomes intuitive to write in our framework.}
+\aitext{The Hybrid mapping splits the square lattice into cells, applies the Bravyi-Kitaev mapping within each cell and links the roots of the cells with a Jordan-Wigner mapping.}
+\aitext{In our PEPO, this simply corresponds to connecting the roots of many trees together.}
+\aitext{We make the following choices, shown in Figure~\ref{fig:pepo_hybrid} for four $5 \times 5$ cells:}
+\begin{enumerate}
+    \item \aitext{\textbf{Cells:} we split the lattice into cells and place a tree on each one, rooted at its central mode.} \aitext{Every edge of these trees joins nearest-neighbouring modes, and every mode is connected to its root by a shortest path.}
+    \item \aitext{\textbf{Roots:} we connect the roots of neighbouring cells with additional edges, so that the roots form a single chain which snakes through the lattice.}
+    \item \aitext{\textbf{Defect:} we add a single controlled $\invbreve X$ defect (Section~\ref{section:pepo_unitarity}) on the edge directly above the root of the first cell, as in the Bravyi-Kitaev mapping (Section~\ref{section:pepo_bk}).}
+\end{enumerate}
+\aitext{As the resulting graph is itself a tree, it contains no cycles and hence no gauge conditions.}
+\aitext{Therefore, together with the qubit of the controlled $\invbreve X$ defect, the mapping uses exactly one qubit per fermion, as the Hybrid mapping does.}
+\aitext{Within each cell, a fermionic operator produces a Bravyi-Kitaev-like string as it propagates up to the root of its cell (Section~\ref{section:pepo_bk}).}
+\aitext{The excitation then travels along the chain of roots until it exits at the $\invbreve X$ defect, and this part of the string plays the role of the Jordan-Wigner string on the roots.}
+
+\aitext{It is important to note that this is not a faithful reproduction of the Hybrid mapping, but a new mapping with very similar properties.}
+\aitext{The chain linking the roots is the 1D PEPO of Section~\ref{section:pepo_1d}, which is equivalent to the Jordan-Wigner mapping composed with the Kramers-Wannier duality (Section~\ref{section:dualities}), rather than the Jordan-Wigner mapping itself.}
+\aitext{Hence, one could make a faithful reproduction of the Hybrid mapping by also composing a Kramers-Wannier MPO with the part of the PEPO linking the roots, just as we recovered the canonical Jordan-Wigner mapping in 1D.}
+\aitext{Further, within each cell we have not used the descending clockwise vertex ordering required for the Bravyi-Kitaev mapping (Section~\ref{section:pepo_bk}), so a faithful reproduction would also need this ordering on every vertex of each tree.}
+\aitext{Similarly, the trees used here are shortest-path trees on $5 \times 5$ cells rather than Fenwick trees, which require cells of $2^k$ modes.}
+% TODO: give a concrete comparison of Pauli weights with the Hybrid mapping (Table~\ref{tab:performance}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=47, width=0.8\textwidth]{IPE_figs.pdf}
+    \caption{\aitext{A PEPO for a mapping with very similar properties to the Hybrid mapping, shown for four $5 \times 5$ cells.} \aitext{Each cell carries a tree of nearest-neighbour edges rooted at its central mode, and the roots of the cells are joined into a single chain by the long curved edges.} \aitext{The controlled $\invbreve X$ defect sits on the edge directly above the root of the top-left cell.}}
+    \label{fig:pepo_hybrid}
+\end{figure}
+
+\subsection{\aitext{Derby-Klassen compact mapping}}
+\label{section:pepo_dk}
+\aitext{The Derby-Klassen compact mapping \cite{derby2021compact} is one of the leading fermion-to-qubit mappings for square lattice fermionic interaction graphs.}
+\aitext{It requires only 1.5 qubits per fermion and maps every nearest-neighbour fermionic interaction to a Pauli string of weight at most 3 (Table~\ref{tab:performance}).}
+\aitext{Chen and Xu showed that it is equivalent to the BKSF mapping (Section~\ref{section:bksf}) on a hexagonal lattice combined with a Majorana re-pairing \cite{chen_equivalence_2023}.}
+\aitext{As our PEPO without a defect is already an explicit representation of the BKSF mapping, we can use this to construct a mapping equivalent to the Derby-Klassen mapping.}
+\aitext{We make three choices, shown in Figure~\ref{fig:pepo_dk}:}
+\begin{enumerate}
+    \item \aitext{\textbf{Graph:} we take the hexagonal lattice, drawn as a brick wall on the torus, with one vertex for each fermionic mode.}
+    \item \aitext{\textbf{Ordering:} we alternate between clockwise and anti-clockwise orderings on neighbouring vertices, starting from the leg which joins each vertex to the re-pairing MPO (clockwise on the open vertices and anti-clockwise on the filled vertices of Figure~\ref{fig:pepo_dk}).}
+    \item \aitext{\textbf{Re-pairing:} we contract the physical legs of the vertex tensors with a Majorana re-pairing MPO running along each row of horizontal edges, and the open legs of these MPOs become the physical fermionic modes.}
+\end{enumerate}
+\aitext{The re-pairing MPO is itself built from the vertex tensors of Eqn~\eqref{eq:vertex_tensor}, contracted directly with one another rather than through GHZ tensors, so it introduces no additional qubits.}
+\aitext{As every vertex of the hexagonal lattice has degree 3, there are $3/2$ edges for every vertex.}
+\aitext{Hence, placing a qubit on every edge gives exactly 1.5 qubits per fermion.}
+\aitext{After the re-pairing, each physical fermionic mode sits directly beneath a horizontal edge, and we refer to the qubit on that edge as its corresponding qubit.}
+\aitext{The qubits on the vertical edges are auxiliary, and there is one for every two fermionic modes.}
+
+\aitext{Pulling operators through the PEPO, we find the following mapping of the fermionic operators:}
+\begin{itemize}
+    \item \aitext{A fermionic $\invbreve Z$ on a physical leg is mapped to a single $X$ on its corresponding qubit.}
+    \item \aitext{A pair of $\invbreve X$ operators on horizontally neighbouring physical legs is mapped to $YZ$ on their corresponding qubits, with an additional $Z$ on the vertical edge of the vertex between them (which lies directly above or below the two horizontal edges).}
+    \item \aitext{A pair of $\invbreve X$ operators on vertically neighbouring physical legs is mapped to either $ZZ$ or $YY$ on their corresponding qubits, with an additional $Y$ on the vertical edge joining the two rows, which lies immediately to the left or right of the interaction.}
+\end{itemize}
+\aitext{In particular, a vertical pair is mapped to $ZZ$ when the vertical edge lies to the left of the interaction (the vertex immediately to the left of the upper mode is open) and to $YY$ when it lies to the right (that vertex is filled).}
+\aitext{Therefore, every nearest-neighbour term has Pauli weight at most 3, and the qubit count matches that of the Derby-Klassen mapping.}
+
+\aitext{It is important to note that this is not exactly the Derby-Klassen mapping.}
+\aitext{In \cite{derby2021compact}, $\invbreve Z$ is mapped to $Z$ on the corresponding qubit, and each neighbouring pair of $\invbreve X$ operators is mapped to $XY$ on the corresponding qubits with an $X$ or $Y$ on the auxiliary qubit.}
+\aitext{However, the two mappings are related by a local single-qubit basis change.}
+\aitext{On every corresponding qubit we take $X \to Z$, together with $Y \to X$ and $Z \to Y$ on alternate rows and $Y \to Y$ and $Z \to X$ on the remaining rows, while on every auxiliary qubit we take $Z \to X$ and leave $Y$ unchanged.}
+\aitext{As horizontal pairs lie in the same row and vertical pairs lie in neighbouring rows, this takes all of our operators to the form of the Derby-Klassen mapping.}
+% TODO: check signs, and that the resulting XY orientations agree with the edge orientations of \cite{derby2021compact}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=45, width=0.8\textwidth]{IPE_figs.pdf}
+    \caption{\aitext{A PEPO equivalent to the Derby-Klassen compact mapping on the hexagonal lattice, drawn as a brick wall on the torus (opposite dotted boundaries are identified).} \aitext{Open vertices are ordered clockwise and filled vertices anti-clockwise, starting from the leg joined to the re-pairing MPO.} \aitext{The physical legs of the vertex tensors are contracted with a Majorana re-pairing MPO beneath each row, whose open legs are the physical fermionic modes.} \aitext{Each physical mode sits directly beneath a horizontal edge, and the vertical edges hold the auxiliary qubits.}}
+    \label{fig:pepo_dk}
+\end{figure}
+\subsection{\aitext{Hubbard model mapping}}
+\label{section:pepo_hubbard}
+Our mapping framework allows us to easily extend any construction to incorporate having two fermionic modes per site rather than one. \aitext{It is as simple as adding an additional vertex per site and connecting it with a single edge to the existing vertex.} \aitext{Hence, each additional fermion costs only one additional qubit.} \aitext{We first demonstrate this for the square lattice PEPO of Section~\ref{section:squarelatticePEPO}, which gives a local mapping of the Fermi-Hubbard model with 1.5 qubits per fermion.} \aitext{We then extend the Derby-Klassen mapping (Section~\ref{section:pepo_dk}) in the same way, which gives a mapping of the Fermi-Hubbard model with a qubit-to-fermion ratio of 1.25 and a maximum Pauli weight of 5 for nearest-neighbour Hubbard interactions.}
+
+\subsubsection{\aitext{The Hubbard model in terms of Majorana operators}}
+\aitext{The Fermi-Hubbard model describes spin-$\frac{1}{2}$ fermions hopping between neighbouring sites of a lattice, with an energy cost $U$ for every doubly occupied site:}
+\begin{equation}
+    \label{eq:hubbard}
+    H = - t\sum_{\langle i,j\rangle, \sigma} \left(c^{\dagger}_{i\sigma}c_{j \sigma} + c^{\dagger}_{j\sigma}c_{i \sigma}\right) + U \sum_{i} c^{\dagger}_{i \uparrow} c^{\dagger}_{i\downarrow} c_{i \downarrow} c_{i \uparrow}.
+\end{equation}
+\aitext{Using the fermionic operators $\invbreve X_{i,\sigma} = c^{\dagger}_{i,\sigma}+ c_{i,\sigma}$ and $\invbreve Z_{i,\sigma} = 1- 2c^{\dagger}_{i,\sigma}c_{i,\sigma}$ of Eqn~\eqref{eq:fermionic_XZ}, this can be rewritten as:}
+\begin{multline}
+    \label{eq:hubbard_majorana}
+    H = -\frac{t}{2} \sum_{\langle i,j\rangle, \sigma} \left(\invbreve X_{i,\sigma}\invbreve Z_{j,\sigma}\invbreve X_{j,\sigma} + \invbreve X_{j,\sigma}\invbreve Z_{i,\sigma}\invbreve X_{i,\sigma}\right) \\ + \frac{U}{4} \sum_{i} \left(1-\invbreve Z_{i,\uparrow}-\invbreve Z_{i,\downarrow}+\invbreve Z_{i,\uparrow}\invbreve Z_{i,\downarrow}\right).
+\end{multline}
+\aitext{Therefore, to map the Hubbard model we only need to know how our PEPO maps the on-site parities $\invbreve Z_{i,\sigma}$ and the hopping terms $\invbreve X_{i,\sigma}\invbreve Z_{j,\sigma}\invbreve X_{j,\sigma}$.}
+% TODO: the Hubbard Hamiltonian is standard material and could move to the Part I Background.
+
+\subsubsection{\aitext{Square lattice construction}}
+\label{section:pepo_hubbard_square}
+\aitext{Our PEPO for the Hubbard model is built from the same tensors as before: the GHZ tensor of Eqn~\eqref{eq:GHZ} on every edge, and the vertex tensors of Eqn~\eqref{eq:vertex_tensor} on every vertex.}
+\aitext{We start from the square lattice PEPO, where the physical leg of each vertex tensor now carries the spin-up fermion of that site.}
+\aitext{For each site we then add a second vertex, whose physical leg carries the spin-down fermion, and connect it to the existing vertex with a single edge.}
+\aitext{Hence, every site has a degree 5 vertex for the spin-up fermion and a degree 1 vertex for the spin-down fermion, as shown in Figure~\ref{fig:pepo_hubbard}.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=4,width=0.5\textwidth]{Hubbard_Figures.pdf}
+    \caption{\aitext{PEPO for the Fermi-Hubbard model on the square lattice.} \aitext{Wiggly lines are the physical fermionic legs, labelled by their spin ($\uparrow$ or $\downarrow$), and grey lines are the physical spin legs of the GHZ tensors.} \aitext{The spin-up fermion is the physical leg of the vertex on each lattice site, and the spin-down fermion sits on an additional vertex connected to it by a single edge (with its own GHZ tensor and qubit).} \aitext{Every site has the same structure, so the PEPO is translation invariant.}}
+    \label{fig:pepo_hubbard}
+\end{figure}
+
+\aitext{Each site now has one additional edge, and hence one additional qubit, compared with the square lattice PEPO of Section~\ref{section:squarelatticePEPO}.}
+\aitext{Therefore, the PEPO uses three qubits per site (two on the lattice edges and one on the site edge) for two fermions, giving 1.5 qubits per fermion.}
+\aitext{It is interesting to note that we have mapped fermions on vertices to spins on edges \textbf{and} vertices, as the qubit on the site edge can be thought of as living on the vertex.}
+\aitext{This is unlike the BKSF mapping \cite{bravyi_fermionic_2002} and the exact bosonisation of \cite{Chen_2018}, which map fermions on vertices to spins on edges only.}
+\aitext{We interpret this as the joint $\mathbb{Z}_2$ gauging of the fermionic parity of both species producing both matter and gauge fields.}
+
+\aitext{The easiest way to follow the action of this mapping is to consider how it transforms fermionic operators into spin operators, using the symmetries of the tensors as before.}
+\aitext{The on-site parity operators are mapped to:}
+\begin{equation}
+    \includegraphics[page=5,valign=c]{Hubbard_Figures.pdf} = \includegraphics[page=6,valign=c]{Hubbard_Figures.pdf}, \qquad
+    \includegraphics[page=7,valign=c]{Hubbard_Figures.pdf} = \includegraphics[page=8,valign=c]{Hubbard_Figures.pdf}.
+\end{equation}
+\aitext{Hence, $\invbreve Z_{i,\downarrow}$ is mapped to a single $Z$ on the qubit of site $i$, while $\invbreve Z_{i,\uparrow}$ is mapped to $Z$ on the qubit of site $i$ and on its four surrounding edges.}
+\aitext{As the PEPO is translation invariant, we only need to consider a single horizontal and a single vertical hopping term for each spin:}
+\begin{align}
+    \includegraphics[page=9,valign=c]{Hubbard_Figures.pdf} &= -\includegraphics[page=20,valign=c]{Hubbard_Figures.pdf}, &
+    \includegraphics[page=10,valign=c]{Hubbard_Figures.pdf} &= \includegraphics[page=12,valign=c]{Hubbard_Figures.pdf}, \\
+    \includegraphics[page=13,valign=c]{Hubbard_Figures.pdf} &= \includegraphics[page=17,valign=c]{Hubbard_Figures.pdf}, &
+    \includegraphics[page=14,valign=c]{Hubbard_Figures.pdf} &= -\includegraphics[page=16,valign=c]{Hubbard_Figures.pdf}.
+\end{align}
+\aitext{Substituting these into Eqn~\eqref{eq:hubbard_majorana} gives the dual spin Hamiltonian of the Hubbard model in the bulk:}
+\begin{align}
+\label{eq:spin_hubbard}
+\begin{split}
+    H_{\text{hub}} = -\frac{t}{2} \sum \left(-\includegraphics[page=15,valign=c]{Hubbard_Figures.pdf} \right. &+ \includegraphics[page=17,valign=c]{Hubbard_Figures.pdf} \\
+    -\includegraphics[page=16,valign=c]{Hubbard_Figures.pdf} &+\includegraphics[page=18,valign=c]{Hubbard_Figures.pdf}\\
+    +\includegraphics[page=11,valign=c]{Hubbard_Figures.pdf} &- \includegraphics[page=20,valign=c]{Hubbard_Figures.pdf}\\
+    +\includegraphics[page=12,valign=c]{Hubbard_Figures.pdf} &- \left. \includegraphics[page=19,valign=c]{Hubbard_Figures.pdf}\right) \\
+    +\frac{U}{4}\sum \left(1- \includegraphics[page=6,valign=c]{Hubbard_Figures.pdf} \right. &- \includegraphics[page=8,valign=c]{Hubbard_Figures.pdf} \\
+    &+\left.\includegraphics[page=21,valign=c]{Hubbard_Figures.pdf}\right).
+\end{split}
+\end{align}
+% TODO: state the maximum Pauli weight of the hopping terms in Eqn~\eqref{eq:spin_hubbard}.
+
+\paragraph{\aitext{Boundary conditions}}
+\label{section:pepo_hubbard_bc}
+\aitext{With the mapping in the bulk we can already simulate the Hubbard model on a quantum computer with open boundary conditions.}
+\aitext{However, for small simulations (e.g. $5\times 5$ sites) the boundary makes up a large proportion of the model (e.g. 16 of the 25 sites), so finite-size effects have an enormous impact.}
+\aitext{Hence, it is highly desirable to use periodic boundary conditions, which significantly reduce these effects.}
+
+\aitext{It is important to note that the naive approach to extending this mapping (and every other local fermion-to-qubit mapping) to periodic boundary conditions is flawed.}
+\aitext{Every local mapping is only a valid representation of the fermionic operators on a joint eigenspace of its gauge conditions (stabilisers).}
+\aitext{For our PEPO there is a single gauge condition for every plaquette, and we must restrict to its $-1$ eigenspace:}
+\begin{equation}
+    \includegraphics[page=24,valign=c]{Hubbard_Figures.pdf}.
+\end{equation}
+\aitext{When we project onto this space with periodic boundary conditions we find a remaining degeneracy, as the local gauge conditions are no longer independent.}
+\aitext{Therefore, unless we also project onto the correct eigenspace of the non-contractible gauge conditions, we will fail to capture the correct physics.}
+\aitext{In Section~\ref{section:squarelatticePEPO} we showed how the eigenspaces of these non-contractible gauge conditions (the charge sectors) correspond to the fermionic boundary conditions, and that this correspondence depends on the fermionic parity sector being mapped (Table~\ref{tab:torus_mapping}).}
+\aitext{This is the 2D analogue of the Jordan-Wigner transformation on a ring (Section~\ref{section:jw_ring}), where the boundary condition of the spins depends on the charge sector of the fermions.}
+\aitext{Using these results we can pick the charge sector and boundary condition of the dual spin model that correspond to a given fermionic boundary condition and parity sector.}
+
+\aitext{For simplicity, we only consider the even fermionic parity sector with periodic fermionic boundary conditions.}
+\aitext{In this case the spin boundary conditions are trivial ($H_{\text{even}} = H_{\text{hub}}$), but we must restrict the spins to the joint $-1$ eigenspace of the two non-contractible gauge conditions:}
+\begin{equation}
+    \includegraphics[page=22,valign=c]{Hubbard_Figures.pdf}, \qquad
+    \includegraphics[page=23,valign=c]{Hubbard_Figures.pdf}.
+\end{equation}
+\aitext{This matches the first row of Table~\ref{tab:torus_mapping}: periodic even fermions correspond to the $(-1,-1)$ charge sector with no spin twist.}
+\aitext{The odd parity sector can be treated in the same way using the remaining rows of Table~\ref{tab:torus_mapping}, at the cost of a twisted spin boundary condition.}
+
+\paragraph{\aitext{Symmetries}}
+\label{section:pepo_hubbard_symmetries}
+\aitext{The Hubbard model has more symmetries than just the fermionic parity which we gauged when moving to the dual spin model.}
+\aitext{Therefore, it is interesting to understand how the generators of these symmetries are transformed by the mapping.}
+\aitext{As above, we only consider the even parity sector.}
+
+\aitext{The Hubbard model conserves the particle number $\invbreve N = \sum_{i,\sigma} c^{\dagger}_{i \sigma} c_{i \sigma}$, giving it the $U(1)$ symmetry $\invbreve U = e^{i\theta \invbreve N}$.}
+\aitext{In the even parity sector, $\invbreve N = \sum_{i,\sigma} \frac{1}{2}(1-\invbreve Z_{i,\sigma})$ is mapped to}
+\begin{equation}
+    N_{\text{even}} = \sum \left(1 - \frac{1}{2}\includegraphics[page=6,valign=c]{Hubbard_Figures.pdf} - \frac{1}{2}\includegraphics[page=8,valign=c]{Hubbard_Figures.pdf}\right),
+\end{equation}
+\aitext{and the $U(1)$ symmetry becomes $U_{\text{even}} = e^{i\theta N_{\text{even}}}$.}
+
+\aitext{The Hubbard model also has an $SU(2)$ symmetry, due to the freedom to reorient the direction of all the spins.}
+\aitext{It is generated by the global spin operators}
+\begin{equation}
+    \invbreve{S}_x = \frac{1}{2}\sum_{i} \left(c^{\dagger}_{i \uparrow}c_{i \downarrow} + c^{\dagger}_{i \downarrow}c_{i \uparrow}\right), \quad
+    \invbreve{S}_y = \frac{i}{2}\sum_{i} \left(c^{\dagger}_{i \uparrow}c_{i \downarrow} - c^{\dagger}_{i \downarrow}c_{i \uparrow}\right), \quad
+    \invbreve{S}_z = \frac{1}{2} \sum_{i} \left(c^{\dagger}_{i \downarrow} c_{i \downarrow}-c^{\dagger}_{i \uparrow} c_{i \uparrow}\right),
+\end{equation}
+\aitext{each of which commutes with the Hubbard Hamiltonian, so the symmetry is $\invbreve V = e^{i \mathbf{n} \cdot \invbreve{\mathbf{S}}}$ with $\invbreve{\mathbf{S}} = (\invbreve{S}_x, \invbreve{S}_y, \invbreve{S}_z)$.}
+\aitext{In the even parity sector the generators are mapped to}
+\begin{gather}
+    S_{x}^{\text{even}} = \frac{1}{2}\sum\left(\includegraphics[page=35,valign=c]{Hubbard_Figures.pdf}-\includegraphics[page=33,valign=c]{Hubbard_Figures.pdf}\right), \qquad
+    S_{y}^{\text{even}} = \frac{1}{2}\sum \left(\includegraphics[page=36,valign=c]{Hubbard_Figures.pdf}-\includegraphics[page=34,valign=c]{Hubbard_Figures.pdf}\right), \\
+    S_{z}^{\text{even}} = \frac{1}{2} \sum \left(\includegraphics[page=6,valign=c]{Hubbard_Figures.pdf} -\includegraphics[page=8,valign=c]{Hubbard_Figures.pdf}\right),
+\end{gather}
+\aitext{with the $SU(2)$ symmetry given by $V_{\text{even}} = e^{i \mathbf{n} \cdot \mathbf{S}_{\text{even}}}$, where $\mathbf{S}_{\text{even}} =(S_{x}^{\text{even}}, S_{y}^{\text{even}}, S_{z}^{\text{even}})$.}
+
+\subsubsection{Compact Hubbard model mapping}
+\label{section:pepo_hubbard_compact}
+\aitext{We now apply the same idea to the Derby-Klassen mapping of Section~\ref{section:pepo_dk}.}
+\aitext{We take the PEPO of Figure~\ref{fig:pepo_dk}, in which the physical leg of each vertex tensor on the re-pairing MPO now carries the spin-up fermion of that site.}
+\aitext{For each site we then add a degree 1 vertex for the spin-down fermion and connect it to this vertex with a single edge, as shown in Figure~\ref{fig:pepo_hubbard_compact}.}
+\aitext{The spin-up fermions are therefore encoded exactly as in the Derby-Klassen mapping, using 1.5 qubits per site, and each spin-down fermion costs only the one qubit on its additional edge.}
+\aitext{Hence, the mapping uses 2.5 qubits for every two fermions, giving a qubit-to-fermion ratio of 1.25.}
+\aitext{As each additional edge ends in a vertex of degree 1, it creates no new cycles.}
+\aitext{Therefore, the gauge conditions are exactly those of the Derby-Klassen PEPO (one for every hexagonal face of the brick wall), and none of them act on the spin-down qubits.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=46, width=0.8\textwidth]{IPE_figs.pdf}
+    \caption{\aitext{PEPO for the Fermi-Hubbard model built from the Derby-Klassen PEPO of Figure~\ref{fig:pepo_dk}.} \aitext{The spin-up fermion of each site is the physical leg of its vertex tensor on the re-pairing MPO.} \aitext{The spin-down fermion sits on an additional vertex of degree 1, joined to it by a single edge with its own GHZ tensor and qubit.}}
+    \label{fig:pepo_hubbard_compact}
+\end{figure} 
+
+\aitext{To compare with the original formulation \cite{derby2021compact}, we write the mapping in terms of the edge and vertex operators of Eqn~\eqref{eq:bksf_operators} (Section~\ref{section:bksf}), which Derby and Klassen denote by $E_{ij}$ and $V_i$.}
+\aitext{For each spin species these are}
+\begin{equation}
+    \label{eq:dk_edge_vertex}
+    A_{ij,\sigma} = -i\,\invbreve X_{i,\sigma}\invbreve X_{j,\sigma}, \qquad B_{i,\sigma} = \invbreve Z_{i,\sigma},
+\end{equation}
+\aitext{since $\invbreve X_{i,\sigma}$ and $\invbreve X_{i,\sigma}\invbreve Z_{i,\sigma}$ are (up to a phase) the two Majorana operators of the mode $(i,\sigma)$ (Eqn~\eqref{eq:majoranas}).}
+\aitext{Using the expressions for the number and hopping operators in Section~\ref{section:bksf}, the Hubbard model of Eqn~\eqref{eq:hubbard} becomes}
+\begin{equation}
+    \label{eq:hubbard_dk}
+    H = \frac{it}{2}\sum_{\langle i,j\rangle,\sigma} \left(A_{ij,\sigma}B_{j,\sigma} + B_{i,\sigma}A_{ij,\sigma}\right) + \frac{U}{4}\sum_i \left(1 - B_{i,\uparrow}\right)\left(1 - B_{i,\downarrow}\right).
+\end{equation}
+\aitext{Each site $i$ hosts two qubits, $(i,\uparrow)$ and $(i,\downarrow)$, and we write $P_{i\sigma}$ for a Pauli operator acting on qubit $(i,\sigma)$.}
+\aitext{Qubit $(i,\uparrow)$ is the corresponding qubit on the horizontal edge directly above site $i$ in Figure~\ref{fig:pepo_hubbard_compact}, and qubit $(i,\downarrow)$ is the qubit on the edge to its spin-down vertex.}
+\aitext{The qubits on the vertical edges play the role of the face qubits of \cite{derby2021compact}: each sits on one of the odd faces of the square lattice of sites (shaded in Figure~\ref{fig:compact_hubbard_arrows}), and we write $f(i,j)$ for the unique odd face adjacent to the edge $(i,j)$.}
+\aitext{We orient the edges of the square lattice exactly as in \cite{derby2021compact}, so that they circulate around the even faces, clockwise and anti-clockwise in alternating rows of faces.} 
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.7cm, y=1.7cm]
+        % odd faces, each carrying a face qubit
+        \foreach \r/\k in {0/1, 1/0, 1/2, 2/1} {
+            \fill[gray!20] (\k, -\r) rectangle (\k+1, -\r-1);
+            \node[draw, fill=black, minimum size=5pt, inner sep=0pt] at (\k+0.5, -\r-0.5) {};
+        }
+        % horizontal edges: rightwards on rows 0 and 2, leftwards on rows 1 and 3
+        \foreach \r in {0, 2} { \foreach \c in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c+1, -\r);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r) -- (\c+0.58, -\r);
+        } }
+        \foreach \r in {1, 3} { \foreach \c in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c+1, -\r);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c+1, -\r) -- (\c+0.42, -\r);
+        } }
+        % vertical edges: upwards on columns 0 and 2, downwards on columns 1 and 3
+        \foreach \c in {0, 2} { \foreach \r in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c, -\r-1);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r-1) -- (\c, -\r-0.42);
+        } }
+        \foreach \c in {1, 3} { \foreach \r in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c, -\r-1);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r) -- (\c, -\r-0.58);
+        } }
+        % sites: spin-up qubit (open circle) and spin-down qubit (grey circle)
+        \foreach \r in {0, ..., 3} { \foreach \c in {0, ..., 3} {
+            \draw (\c, -\r) -- (\c+0.2, -\r-0.2);
+            \node[circle, draw, fill=white, minimum size=9pt, inner sep=0pt] at (\c, -\r) {};
+            \node[circle, draw, fill=gray!60, minimum size=6pt, inner sep=0pt] at (\c+0.2, -\r-0.2) {};
+        } }
+        \node[left=3pt] at (0, 0) {$(i,\uparrow)$};
+        \node[right=2pt] at (0.2, -0.2) {$(i,\downarrow)$};
+        \node[above right=1pt] at (1.5, -0.5) {$f$};
+    \end{tikzpicture}
+    \caption{\aitext{The compact Hubbard mapping in the arrow notation of \cite{derby2021compact}.} \aitext{Each site of the square lattice carries a spin-up qubit (open circle) and a spin-down qubit (grey circle), and each shaded odd face carries a face qubit (black square).} \aitext{For an edge oriented from $i$ to $j$, the spin-up edge operator acts as $X$ on the tail and $Y$ on the head, and the spin-down edge operator acts as $Y$ on the tail and $X$ on the head, together with $Y$ on both spin-down qubits (Eqn~\eqref{eq:compact_hubbard_dk}).}}
+    \label{fig:compact_hubbard_arrows}
+\end{figure}
+
+\aitext{After a single-qubit basis change on the spin-up and face qubits, the Pauli strings obtained by pulling these operators through the PEPO take the following form for every edge oriented from $i$ to $j$:}
+\begin{align}
+    \label{eq:compact_hubbard_dk}
+    \tilde B_{i,\uparrow} &= Z_{i\uparrow}Z_{i\downarrow}, & \tilde A_{ij,\uparrow} &= X_{i\uparrow}Y_{j\uparrow}P_{f(i,j)}, \\
+    \tilde B_{i,\downarrow} &= Z_{i\downarrow}, & \tilde A_{ij,\downarrow} &= Y_{i\uparrow}X_{j\uparrow}P_{f(i,j)}\,Y_{i\downarrow}Y_{j\downarrow}, \nonumber
+\end{align}
+\aitext{where $P_{f(i,j)} = X_{f(i,j)}$ for vertical edges, $P_{f(i,j)} = Y_{f(i,j)}$ for horizontal edges, and $\tilde A_{ji,\sigma} = -\tilde A_{ij,\sigma}$.}
+\aitext{The basis change is $X \to Z$, $Y \to X$, $Z \to Y$ on the face qubits and on the spin-up qubits of alternate rows, and $X \to Z$, $Z \to X$ on the spin-up qubits of the remaining rows, while the spin-down qubits are unchanged.}
+% TODO: the derivation tracks Pauli operators but not phases, so Eqn (compact_hubbard_dk) holds up to signs. Check in particular the sign of upward edges, which Derby-Klassen include so that cycles around odd faces equal +1.
+\aitext{Hence, the spin-up fermions are encoded exactly as in the Derby-Klassen mapping, except that each spin-up vertex operator carries an additional $Z$ on the spin-down qubit of its site.}
+\aitext{Each spin-down edge operator is the Derby-Klassen edge operator with its arrow reversed, multiplied by $Y$ on the spin-down qubits at both ends of the edge.}
+
+\aitext{This structure follows directly from the PEPO.}
+\aitext{The edge to the spin-down vertex is the last leg in the ordering of each vertex on the re-pairing MPO, so a spin-up $\invbreve X$ is pulled into the re-pairing MPO without touching it.}
+\aitext{A spin-down $\invbreve X$, however, enters the vertex through this edge, so by the symmetries of the vertex tensor it reaches the physical leg as $\invbreve X\invbreve Z$, which is proportional to the other Majorana operator of that site.}
+\aitext{Replacing both Majorana operators of an edge operator in this way reverses its arrow, and the path through the additional edges leaves the $Y$ operators on the two spin-down qubits.}
+\aitext{We verified Eqn~\eqref{eq:compact_hubbard_dk} on every edge of a $6 \times 6$ torus, and checked that every pair of mapped Hubbard terms commutes or anticommutes exactly as the corresponding fermionic operators do.}
+
+\aitext{Substituting Eqn~\eqref{eq:compact_hubbard_dk} into Eqn~\eqref{eq:hubbard_dk}, the on-site interaction becomes $\frac{U}{4}\left(1 - Z_{i\uparrow}Z_{i\downarrow} - Z_{i\downarrow} + Z_{i\uparrow}\right)$, which has Pauli weight at most 2.}
+\aitext{Both Pauli strings in a spin-up hopping term $\tilde A_{ij,\uparrow}\tilde B_{j,\uparrow} + \tilde B_{i,\uparrow}\tilde A_{ij,\uparrow}$ have Pauli weight 4, and both Pauli strings in a spin-down hopping term have Pauli weight 5.}
+\aitext{Therefore, every nearest-neighbour term of the Hubbard model has Pauli weight at most 5.}
+\aitext{This is a modest increase on two independent copies of the Derby-Klassen mapping (one for each spin species), which have Pauli weight at most 3 but require 1.5 qubits per fermion.} 
+\aitext{Two independent copies are a valid encoding of the Hubbard model, as every term is even in each spin species, but they treat the two species as distinguishable and so cannot represent operators which change the spin of a fermion (e.g. $c^{\dagger}_{i\uparrow}c_{i\downarrow}$, which appears in the $SU(2)$ generators $\invbreve S_x$ and $\invbreve S_y$).}
+\aitext{Our mapping represents every even fermionic operator of both species, and an on-site spin flip $-i\invbreve X_{i,\uparrow}\invbreve X_{i,\downarrow}$ is mapped to $Z_{i\uparrow}Y_{i\downarrow}$, which has Pauli weight 2.}
+\aitext{Hence, by simply adding a single edge per site, we reduce the number of qubits needed to simulate the Fermi-Hubbard model by $1/6$ (from 1.5 to 1.25 qubits per fermion) at the cost of at most two additional Pauli operators per hopping term.}
+
+\subsection{\aitext{Embedding in the toric code}}
+\label{section:pepo_twist}
+\aitext{In every mapping so far, each vertex tensor of the PEPO has carried a physical fermionic leg.}
+\aitext{This is not required: the vertex tensor of Eqn~\eqref{eq:vertex_tensor} is still a valid even tensor when its physical leg is removed, and the GHZ tensors still place a qubit on every edge.}
+\aitext{In this section we show that removing the physical leg from most of the vertices of the square lattice PEPO (Section~\ref{section:squarelatticePEPO}) leaves the stabilisers of the toric code, with each remaining fermionic mode sitting on a twisted stabiliser.}
+% TODO: cite Kitaev's toric code (Ann. Phys. 303, 2 (2003)); not yet in references.bib.
+\aitext{This gives an interesting way of seeing the connection between fermion-to-qubit mappings and twist defects in the toric code, which falls directly out of our framework.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[page=48, width=0.8\textwidth]{IPE_figs.pdf}
+    \caption{\aitext{The square lattice PEPO of Section~\ref{section:squarelatticePEPO} with the physical legs removed from all but four vertices.} \aitext{Grey vertices have no physical leg and each contributes a star stabiliser $A_v$ (Eqn~\eqref{eq:toric_stabilisers}), while white vertices keep their physical fermionic leg (wiggly line) and each hosts one fermionic mode.} \aitext{Every edge carries a GHZ tensor and hence one qubit, and the plaquette that the physical leg of each white vertex points into carries the twisted stabiliser of Eqn~\eqref{eq:twisted_stabiliser}.}}
+    \label{fig:pepo_twist}
+\end{figure}
+
+\aitext{Consider first a vertex $v$ with no physical leg, drawn as a grey circle in Figure~\ref{fig:pepo_twist}.}
+\aitext{The symmetry of the vertex tensor with $\invbreve Z$ on all legs now acts only on its four virtual legs, and pulling each $\invbreve Z$ through the adjacent GHZ tensor turns it into a $Z$ on the corresponding edge.}
+\aitext{Therefore, each such vertex introduces a new stabiliser $A_v$, the product of $Z$ on the four edges adjacent to $v$.}
+\aitext{This is the operator that $\invbreve Z_v$ is mapped to in the original PEPO (Section~\ref{section:pepo_unitarity}), but there is no longer a fermion for it to act on.}
+\aitext{The plaquette gauge condition $G_p$ of Eqn~\eqref{eq:plaquette_gauge} acts on six edges: $Z$ on the edges to the left of and above the top-left vertex $v$ of the plaquette $p$, $Y$ on the top and left edges of $p$, and $X$ on the right and bottom edges of $p$.}
+\aitext{When $v$ has no physical leg, we can multiply $G_p$ by $A_v$, which removes the two outer $Z$ operators and turns both $Y$ operators into $X$ operators.}
+\aitext{This leaves}
+\begin{equation}
+    \label{eq:toric_stabilisers}
+    A_v = \prod_{e \ni v} Z_e, \qquad B_p = \prod_{e \in \partial p} X_e \propto A_v G_p,
+\end{equation}
+\aitext{where $e \ni v$ runs over the four edges adjacent to $v$ and $e \in \partial p$ over the four edges on the boundary of $p$.}
+\aitext{These are exactly the star and plaquette stabilisers of the toric code.}
+\aitext{Hence, away from the vertices that keep their physical leg, the gauge-constrained subspace of our PEPO is the toric code.}
+\aitext{This matches the observation of Chen et al.\ that the gauge constraints of the exact bosonisation project onto the subspace of the toric code with emergent fermions \cite{chen_equivalence_2023}.}
+
+\aitext{Now consider a vertex $v$ that keeps its physical leg, drawn as a white circle in Figure~\ref{fig:pepo_twist}.}
+\aitext{The star operator $A_v$ is no longer a stabiliser, as it is the image of the parity $\invbreve Z_v$ of the mode on $v$.}
+\aitext{As such, the plaquette $p$ below and to the right of $v$ (the plaquette its physical leg points into) cannot be reduced to $B_p$, and its stabiliser remains the weight-6 operator}
+\begin{equation}
+    \label{eq:twisted_stabiliser}
+    G_p \propto A_v B_p = Z_{v,\mathrm{W}} Z_{v,\mathrm{N}}\, Y_{p,\mathrm{T}} Y_{p,\mathrm{L}}\, X_{p,\mathrm{R}} X_{p,\mathrm{B}},
+\end{equation}
+\aitext{where $v,\mathrm{W}$ and $v,\mathrm{N}$ are the edges to the left of and above $v$, and $p,\mathrm{T}$, $p,\mathrm{L}$, $p,\mathrm{R}$ and $p,\mathrm{B}$ are the top, left, right and bottom edges of $p$.}
+\aitext{Neither $A_v$ nor $B_p$ is a stabiliser on its own, only their product, and up to stabilisers both are equal to the image of $\invbreve Z_v$.}
+\aitext{Hence, changing the occupation of the mode on $v$ flips the eigenvalues of both $A_v$ and $B_p$.}
+\aitext{In the language of the toric code, this creates or removes an electric charge $e$ on $v$ and a magnetic flux $m$ on $p$ together, i.e. the fermionic composite anyon $\varepsilon = e \times m$.}
+\aitext{The twisted stabiliser $G_p$ therefore behaves as a bound pair of twist defects of the toric code, which together host the two Majorana operators of a single fermionic mode.}
+% TODO: cite Bombin, "Topological order with a twist: Ising anyons from an abelian model", PRL 105, 030403 (2010); not yet in references.bib.
+\aitext{A hopping operator between two modes $u$ and $v$ is then a string operator which carries an $\varepsilon$ anyon between the twisted stabilisers of $u$ and $v$.}
+
+\aitext{On an $R \times C$ torus with $m$ vertices that keep their physical leg, there are $2RC$ qubits, $RC - m$ star stabilisers, $RC$ plaquette stabilisers ($B_p$ or $G_p$) and the two non-contractible loops $X_H$ and $X_V$ of Section~\ref{section:squarelatticePEPO}.}
+\aitext{These satisfy a single relation, as the product of all the plaquette stabilisers equals the product of all the star stabilisers, so there are $2RC - m + 1$ independent stabilisers.}
+\aitext{This leaves $m-1$ logical qubits, which is exactly the number needed for the even parity sector of $m$ fermionic modes.}
+\aitext{We verified this counting, and the form of every stabiliser in Eqns~\eqref{eq:toric_stabilisers} and \eqref{eq:twisted_stabiliser}, by eliminating the internal legs of the PEPO on tori of up to $8 \times 8$ sites.}
+
+\aitext{Hence, the square lattice PEPO of Section~\ref{section:squarelatticePEPO}, where every vertex carries a physical leg, is the limiting case in which there are no star stabilisers left and every plaquette carries a twisted stabiliser.}
+\aitext{From this point of view, a fermion-to-qubit mapping on the square lattice is the toric code with a bound pair of twist defects on every mode, and the local gauge constraints of the mapping are exactly the twisted stabilisers.}
+
+\aitext{A closely related connection was recently exploited by Algaba et al.\ \cite{algaba2025fermion}, who construct fermion-to-qubit encodings with arbitrary code distance by embedding low-distance encodings into the surface code in the form of topological defects.}
+\aitext{In their construction pairs of Majorana operators are created by twist defects, which can be pulled apart to reach higher code distances.}
+\aitext{In our construction, the two Majorana operators of each mode remain bound to a single twisted stabiliser, so we do not obtain such a code.}
+\aitext{The embedding does, however, require no modification of the PEPO other than removing physical legs.}
+\aitext{Furthermore, it means that techniques developed to manipulate the toric code become available to manipulate fermion-to-qubit mappings, which we explore in the next section.}
+% TODO: check whether separating the two Majorana operators of each mode (e.g. splitting the twisted stabiliser G_p into two twist defects joined by a twist line) can be done within the PEPO framework, which would give parity operators whose weight grows with the distance as in Algaba et al.
+% Tested numerically (Claude): joining a chain of vertices to the physical leg with qubit-free fermionic bonds does NOT work. Adjacent chain vertices give parity weight 3, and chain vertices two sites apart saturate at parity weight 5 for chain lengths 2-4. Joining vertex tensors directly only merges them into one larger vertex tensor, so both Majoranas stay together. A genuine e<->m twist line (duality defect) inserted into the PEPO seems to be needed.
+
+\subsection{Dynamically modifying mappings}
+\label{section:pepo_dynamic}
+\aitext{In Section~\ref{section:pepo_twist} we showed that removing physical legs from the square lattice PEPO embeds a fermion-to-qubit mapping in the toric code.}
+\aitext{The toric code underlies the surface code, and many techniques have been developed to deform surface codes during a computation, most notably lattice surgery.}
+% TODO: cite lattice surgery (Horsman, Fowler, Devitt and Van Meter, "Surface code quantum computing by lattice surgery", New J. Phys. 14, 123011 (2012)); not yet in references.bib.
+\aitext{In this section we show that the same ideas let us merge separate mappings into a single mapping, and split a mapping into separate pieces, while preserving the encoded fermionic state.}
+\aitext{Hence, the fermion-to-qubit mapping need not be fixed at the start of a simulation, but can be modified as the simulation proceeds.}
+
+\aitext{Everything in this section follows from a simple property of the GHZ tensors.}
+\aitext{Fixing the spin leg of a GHZ tensor (Eqn~\eqref{eq:GHZ}) to $|0\rangle$ leaves $(0|_l(0|_r$, which caps the vertex tensors at either end of the edge and so removes the edge from the graph entirely (Figure~\ref{fig:pepo_edge_removal}).}
+\aitext{Therefore, an edge whose qubit is in $|0\rangle$ is no edge at all.}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.25cm, y=1.25cm]
+        \draw (-0.4,0) -- (1.4,0); \draw (0,-0.5) -- (0,0.5); \draw (1,-0.5) -- (1,0.5);
+        \draw[-{Stealth[length=2mm]}] (0,0) -- (0.6,0);
+        \draw (0.5,0) -- (0.5,0.3);
+        \node[font=\scriptsize, anchor=south, inner sep=1pt] at (0.5,0.3) {$|0\rangle$};
+        \node[pepo grey] at (0,0) {}; \node[pepo grey] at (1,0) {};
+        \node at (1.95,0) {$=$};
+        \draw (2.5,0) -- (2.9,0); \draw (2.9,-0.5) -- (2.9,0.5);
+        \draw (3.9,0) -- (4.3,0); \draw (3.9,-0.5) -- (3.9,0.5);
+        \node[pepo grey] at (2.9,0) {}; \node[pepo grey] at (3.9,0) {};
+    \end{tikzpicture}
+    \caption{\aitext{A GHZ tensor whose spin leg is fixed to $|0\rangle$ caps both of its fermionic legs, which removes the edge from the graph.}}
+    \label{fig:pepo_edge_removal}
+\end{figure}
+
+\aitext{Consider two separate patches, each encoding its own fermionic modes with a PEPO, which we wish to merge into a single mapping (Figure~\ref{fig:pepo_merge}).}
+\aitext{We prepare a qubit in $|0\rangle$ on each new edge joining the two patches.}
+\aitext{By this property, the two patches together with these qubits are already described by the merged PEPO with the new edges removed.}
+\aitext{We then measure the stabilisers of the merged PEPO.}
+\aitext{The star operators along the seam now include a $Z$ on the new qubits, so their outcomes are fixed by the old stabilisers, while the new plaquette operators across the seam give random outcomes which are corrected by Pauli operators, exactly as in lattice surgery.}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=0.95cm, y=0.95cm]
+        % (a) two separate patches, with seam qubits prepared in |0>
+        \foreach \k in {0,1,2} {
+            \draw[gray!60] (\k,0) -- (\k,-2); \draw[gray!60] (\k+3,0) -- (\k+3,-2);
+            \draw[gray!60] (0,-\k) -- (2,-\k); \draw[gray!60] (3,-\k) -- (5,-\k);
+            \draw[gray!60, dashed] (2,-\k) -- (3,-\k);
+            \node[draw, fill=white, minimum size=3.5pt, inner sep=0pt] at (2.5,-\k) {};
+        }
+        \node[font=\scriptsize, anchor=south, inner sep=2pt] at (2.5,0) {$|0\rangle$};
+        \draw[pepo phys] (1,-1) -- (1.28,-1.28); \draw[pepo phys] (4,-1) -- (4.28,-1.28);
+        \foreach \i in {0,1,2,3,4,5} { \foreach \j in {0,1,2} { \node[pepo grey] at (\i,-\j) {}; } }
+        \node[pepo white] at (1,-1) {}; \node[pepo white] at (4,-1) {};
+        \node at (2.5,-2.9) {(a)};
+        % merge and split
+        \draw[-{Stealth[length=2mm]}] (5.8,-0.75) -- (7.2,-0.75) node[midway, above, font=\scriptsize] {merge};
+        \draw[-{Stealth[length=2mm]}] (7.2,-1.25) -- (5.8,-1.25) node[midway, below, font=\scriptsize] {split};
+        % (b) the merged patch
+        \begin{scope}[xshift=7.6cm]
+            \fill[red!15] (2,0) rectangle (3,-1);
+            \foreach \k in {0,...,5} { \draw[gray!60] (\k,0) -- (\k,-2); }
+            \foreach \k in {0,1,2} { \draw[gray!60] (0,-\k) -- (5,-\k); }
+            \draw[very thick, blue!70!black] (1,-1) -- (3,-1); \draw[very thick, blue!70!black] (2,0) -- (2,-2);
+            \draw[pepo phys] (1,-1) -- (1.28,-1.28); \draw[pepo phys] (4,-1) -- (4.28,-1.28);
+            \foreach \i in {0,...,5} { \foreach \j in {0,1,2} { \node[pepo grey] at (\i,-\j) {}; } }
+            \node[pepo white] at (1,-1) {}; \node[pepo white] at (4,-1) {};
+            \node at (2.5,-2.9) {(b)};
+        \end{scope}
+    \end{tikzpicture}
+    \caption{\aitext{Merging and splitting two patches, with a qubit on every edge (GHZ tensors omitted).} \aitext{(a) Two separate patches, each encoding a fermionic mode on a white vertex, with a qubit prepared in $|0\rangle$ on each seam edge (dashed).} \aitext{By Figure~\ref{fig:pepo_edge_removal}, this is already the merged PEPO with the seam edges removed.} \aitext{(b) The merged patch.} \aitext{Each star operator along the seam ($Z$ on the blue edges) now includes a seam qubit, and its outcome is fixed by the old stabilisers.} \aitext{Each plaquette operator across the seam ($X$ on the edges of the shaded plaquette) has a random outcome, which is corrected by Pauli operators as in lattice surgery.} \aitext{Splitting reverses this by measuring $Z$ on the seam qubits, which measures the fermion parity of each patch.}}
+    \label{fig:pepo_merge}
+\end{figure}
+\aitext{It is important to note that, unlike a lattice surgery merge of two surface code patches, this merge measures no logical operator.}
+\aitext{The fermion parity of each patch was a stabiliser before the merge and becomes a logical operator after it, so the merged code has one more logical qubit, which is needed for the encoded fermions to move between the patches.}
+\aitext{Splitting is the reverse process: we measure $Z$ on the qubits of the seam edges together with the stabilisers of each patch.}
+\aitext{This measures exactly one logical operator, the fermion parity of each patch, as it must, since each separated patch encodes a definite parity sector.}
+\aitext{However, the encoded state is only left undisturbed if the fermion parity of each patch is already definite.}
+\aitext{If, for example, a single fermion is in a superposition of being in either patch, splitting collapses it into one of them.}
+% TODO: splitting off a patch with odd fermion parity requires the controlled odd defect of Section~\ref{section:pepo_unitarity} on that patch; work out the procedure.
+\aitext{We verified these statements numerically for two $4 \times 4$ patches of the square lattice PEPO, each with two modes, merged along a seam of four edges.}
+\aitext{Merging preserved the image of every even fermionic operator within each patch up to the stabilisers of the separate patches, and splitting measured only the parity of each patch.}
+
+\aitext{Growing and shrinking a mapping are special cases of merging and splitting, exactly as for surface code patches.}
+\aitext{To grow a mapping, we prepare a new patch in the image of its fermionic vacuum, which is a stabiliser state as the parity of every mode is mapped to a Pauli operator, and merge it with the existing patch.}
+\aitext{The new patch has even parity, so the merge leaves the encoded state of the existing modes unchanged and adds the new modes in their empty state.}
+\aitext{To shrink a mapping, we split off a region and discard it.}
+\aitext{This leaves the encoded state undisturbed only if the region is not entangled with the rest of the system, for example when every mode in the region is empty with certainty.}
+
+\aitext{The property above holds for any graph and any vertex ordering, so we expect the same procedures to merge patches that encode different mappings, for example a Bravyi-Kitaev tree (Section~\ref{section:pepo_bk}) and a region of the square lattice PEPO.}
+% TODO: verify merging between PEPOs of different mappings (e.g. Bravyi-Kitaev tree and square lattice), including the role of the vertex orderings at the seam.
+\aitext{Hence, by embedding fermion-to-qubit mappings in the toric code, we can merge, split, grow and shrink them during a simulation with the same tools that are used to manipulate surface code patches.}
+\aitext{For example, separate regions of a fermionic system can be encoded and prepared independently, and then merged into a single mapping once the fermions need to move between them.}
 
 \section{Conclusion}
 We have shown how boundary conditions on a torus relate to various topological charge sectors. By treating those boundary degrees of freedom as extra quantum degrees of freedom, this allows us to construct a unitary operator (as opposed to an isometry) 

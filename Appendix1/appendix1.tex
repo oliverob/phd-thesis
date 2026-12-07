@@ -7,9 +7,8 @@
     \graphicspath{{Appendix1/Figs/Vector/}{Appendix1/Figs/}{Appendix1/}}
 \fi
 % ******************************* Thesis Appendix A ****************************
-\chapter{\aitext{Fermion-to-Qubit Mappings}} 
-\section{\aitext{Hybrid Mappings}}
-\subsection{Steiner Tree Solver}
+\chapter{Hybrid Mappings} 
+\section{Steiner Tree Solver}
 \label{section:SCIPJACK}
 In our analysis we evaluate the performance of different mappings on a square-lattice qubit architecture. Some mappings require 2-qubit gates to be performed on non-neighbouring qubits and so we need additional SWAP gates. Calculating the optimum choice of SWAP gates requires finding the minimum path length required to connect all the qubits involved in a given fermionic operation. This is an example of an NP-hard problem known as the Steiner Tree problem:
 
@@ -45,7 +44,7 @@ The branch-and-cut procedure is the backbone of the program used to compute a lo
 
 Linear programming is used to initially optimise the solution when considering only a subset of these constraints providing a lower bound on an optimal solution. The primary heuristic is then run with edge costs given by $1-x_e$ to find a feasible solution (reasonably similar to the LP solution) providing an upper bound on the optimal solution. Then, the algorithm considers the restraints ("cuts") that the current solution violates and adds them to the subset of constraints in the linear programming model. This model is repeatedly solved and expanded until the subset of constraints has grown sufficiently. At this point, if the solution is integral then we have found an optimal solution, otherwise the algorithm "branches" by creating two new sub-problems (nodes) each with an additional constraint on one of the variables ($x_e$) that forces it to be either 0 or 1 in each problem respectively. The process is then repeated again on each of these nodes (potentially with more constraints added). If for any node the optimal solution exceeds any of the heuristic solutions found, the node is discarded (pruned).
 \newpage
-\subsection{Visual guide to Hybrid mappings}
+\section{Visual guide to Hybrid mappings}
 In this section we provide a series of diagrams to further elaborate and explain our hybrid mapping algorithms.\\\\
 Figures~\ref{ZPattern} and \ref{SPattern} respectively describe the Jordan-Wigner mapping over the roots of Bravyi-Kitaev cells in the Hybrid and Hybrid\+ mapping schemes.\\\\
 Figure~\ref{fig:stabilisers} illustrates the family of stabilisers utilised by the Hybrid\+ mapping scheme. This is identical to the stabilisers found in \cite{steudtner2019quantum}.\\\\

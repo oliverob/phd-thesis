@@ -1,0 +1,468 @@
+%!TEX root = ../thesis.tex
+%*******************************************************************************
+%********************** Part I: opener and Background *************************
+%*******************************************************************************
+
+\part{\aitext{Fermion-to-Qubit Mappings}}
+
+\ifpdf
+    \graphicspath{{Chapter2/Figs/Raster/}{Chapter2/Figs/PDF/}{Chapter2/Figs/}{Chapter2/hybrid_mapping/}}
+\else
+    \graphicspath{{Chapter2/Figs/Vector/}{Chapter2/Figs/}{Chapter2/hybrid_mapping/}}
+\fi
+
+
+\label{part:fermion_mappings}
+
+One of the oldest transformations in quantum physics is the Jordan-Wigner transformation \cite{jordan1993paulische} (Section~\ref{section:jordan-wigner}), introduced in 1928 to represent fermions using spins (i.e. qubits). Despite pre-dating the concept of quantum computing \cite{feynman2018simulating} by over 50 years, it has become a key ingredient in one of its most promising applications: simulating fermionic systems~\cite{feynman2018simulating,lloyd1996universal,ortiz2002simulating}. These systems range from molecules in quantum chemistry~\cite{mcardle2020quantum,reiher2017elucidating}, to the Hubbard model in condensed matter physics~\cite{abrams1997simulation}, to Lattice Gauge Theories \cite{banuls2020simulating,chakraborty2022classically} and beyond.
+
+However, the Jordan-Wigner transformation is far from optimal for quantum computation. For many systems of interest it maps local fermionic interactions to non-local high-weight Pauli strings, and hence adds a large overhead to the number of quantum gates required for simulation. Consequently, much recent work has focused on finding alternative fermion-to-qubit mappings that reduce this cost. These new mappings fall into two main categories: non-local mappings which require no additional ancilla qubits but produce gate counts that grow with the number of fermionic modes \cite{} and local mappings which use additional ancilla qubits to produce constant gate counts independent of the number of fermionic modes \cite{}. In this part we introduce new fermion-to-qubit mappings of both varieties, and show how to deal with periodic boundary conditions in local mappings.
+
+We present two contributions, each based upon a separate paper:
+\begin{enumerate}
+    \item \textbf{Hybrid fermion-to-qubit mappings} (Chapter~\ref{section:hybrid_mappings}): We show that seemly incompatible mappings can be applied on different scales such that their relative strengths complement each other. We combine the efficiency of the Bravyi-Kitaev mapping with the low connectivity restraints of the Jordan-Wigner mapping to produce a far superior Hybrid mapping. On a small scale (within each cell) we use the Bravyi-Kitaev mapping (in the few fermion regime when it's connectivity restraints are not too large), but when we zoom out to a larger scale we use the Jordan-Wigner mapping between the cells. By varying the scale at which each mapping is dominant we are able to tune the mapping for a given quantum architecture. The resulting non-local Hybrid mapping gives 98\% shorter Pauli strings than the Jordan-Wigner mapping on a $64\times 64$ lattice. The local Hybrid+ mapping offers a direct trade-off between the number of additional qubits and the gate count, requiring as few as 1.016 qubits per fermion compared to 1.25 for the most qubit-efficient explicitly constructed local mapping \cite{chen2022equivalence}.
+    \item\textbf{Fermion-to-qubit mappings with periodic boundaries} (Chapter~\ref{section:local_jw_torus}): We introduce a fermionic tensor network framework for constructing fermion-to-qubit mappings on arbitrary graphs. Fermion-to-qubit mappings are duality transformations between fermionic and spin systems which exchange boundary conditions with charge sectors. Applying this understanding to the torus, we show how to modify a local fermion-to-qubit mapping to account for periodic and twisted boundary conditions in even and odd fermionic parity sectors. By treating the boundary conditions as additional quantum degrees of freedom, we lift the fermion-to-qubit mapping from an isometry into a unitary transformation.
+\end{enumerate}
+
+\chapter{\aitext{Background}}
+\label{section:fermion_preliminaries}
+In this chapter we introduce the necessary background for the fermion-to-qubit mappings presented in this part. \aitext{We begin by reviewing fermionic operators and their anti-commutation relations (Section~\ref{section:fermion_operators}), and then give a brief definition of fermion-to-qubit mappings (Section~\ref{section:fermion_qubit_mappings}).} We then introduce the Jordan-Wigner mapping (Section~\ref{section:jordan-wigner}), the Bravyi-Kitaev mapping (Section~\ref{section:bravyi-kitaev}), and the Auxiliary Qubit mapping (Section~\ref{section:auxillaryMappings}). \aitext{Finally, we review the Bravyi-Kitaev superfast mapping (Section~\ref{section:bksf}), tensor networks (Section~\ref{section:tensor_networks}), and the relationship between symmetries, dualities and boundary conditions (Section~\ref{section:dualities}), which underpin Chapter~\ref{section:local_jw_torus}.}
+
+\section{Fermionic operators}
+\label{section:fermion_operators}
+\aitext{Throughout this part we work in second quantisation, where a fermionic system is described by a set of $M$ fermionic modes (e.g. the spin orbitals of a molecule, or the sites of a lattice model) \cite{mcardle2020quantum}.}
+\aitext{Each mode is either empty or occupied by a single fermion, which we label with the occupation number $f_p \in \{0,1\}$.}
+\aitext{Hence, the state space of the system (the Fock space) is spanned by the $2^M$ occupation number basis states $\ket{f_0, f_1, \ldots, f_{M-1}}$.}
+
+\aitext{Fermions are added to and removed from mode $p$ by the creation and annihilation operators $a^\dagger_p$ and $a_p$.}
+\aitext{These satisfy the canonical anti-commutation relations (CAR) \cite{nielsen_fermionic_nodate}:}
+\begin{equation}
+    \label{eq:CAR}
+    \{a_p, a_q^\dagger\} = \delta_{pq}, \qquad \{a_p, a_q\} = \{a_p^\dagger, a_q^\dagger\} = 0,
+\end{equation}
+\aitext{where $\{A, B\} = AB + BA$ is the anti-commutator.}
+\aitext{These relations contain everything that distinguishes fermions from other particles.}
+\aitext{In particular, setting $p = q$ gives $(a_p^\dagger)^2 = 0$, so we cannot create two fermions in the same mode (the Pauli exclusion principle).}
+\aitext{Further, the number operator $n_p = a^\dagger_p a_p$ satisfies $n_p^2 = n_p$, and so has eigenvalues $0$ and $1$, which are exactly the occupation numbers $f_p$.}
+
+\aitext{We define the Fock basis by acting on the vacuum state $\ket{\mathrm{vac}}$ (the state annihilated by every $a_p$) with creation operators in a fixed order:}
+\begin{equation}
+    \label{eq:fock_basis}
+    \ket{f_0, f_1, \ldots, f_{M-1}} = (a_0^\dagger)^{f_0} (a_1^\dagger)^{f_1} \cdots (a_{M-1}^\dagger)^{f_{M-1}} \ket{\mathrm{vac}}.
+\end{equation}
+\aitext{To act with $a_p$ or $a_p^\dagger$ on this state, we must first anti-commute it past the creation operators of all the modes $q < p$.}
+\aitext{Each occupied mode we pass contributes a factor of $-1$, which gives the following action on the Fock basis:}
+\begin{equation}
+    \label{secondQuant1}
+    a_p \ket{f_0,\cdots, f_i, \cdots, f_{M-1}} = \delta_{f_p, 1} (-1)^{\sum_{i=0}^{p-1} f_i} \ket{f_0,\cdots, f_p \oplus 1, \cdots, f_{M-1}}
+    \end{equation}
+\begin{equation}
+    \label{secondQuant2}
+    a_p^{\dagger} \ket{f_0,\cdots, f_i, \cdots, f_{M-1}} = \delta_{f_p, 0} (-1)^{\sum_{i=0}^{p-1} f_i}
+    \ket{f_0,\cdots, f_p \oplus 1, \cdots, f_{M-1}}
+    \end{equation}
+\aitext{It is important to note that the sign $(-1)^{\sum_{i=0}^{p-1} f_i}$ depends on the occupation of every mode that comes before $p$ in the ordering.}
+\aitext{Hence, even though $a_p$ only changes the occupation of a single mode, it is a non-local operator.}
+\aitext{This non-locality is the central difficulty that every fermion-to-qubit mapping has to navigate around.}
+
+\subsection{\aitext{Majorana operators}}
+\label{section:majoranas}
+\aitext{It is often more convenient to work with the $2M$ Hermitian Majorana operators \cite{Bravyi_2002}}
+\begin{equation}
+    \label{eq:majoranas}
+    \gamma_{2p} = a_p + a_p^\dagger, \qquad \gamma_{2p+1} = i(a_p^\dagger - a_p),
+\end{equation}
+\aitext{which can be inverted to give $a_p = \frac{1}{2}(\gamma_{2p} + i\gamma_{2p+1})$ and $a_p^\dagger = \frac{1}{2}(\gamma_{2p} - i\gamma_{2p+1})$.}
+\aitext{The CAR then take the much simpler form}
+\begin{equation}
+    \label{eq:majorana_CAR}
+    \{\gamma_j, \gamma_k\} = 2\delta_{jk},
+\end{equation}
+\aitext{so every Majorana operator squares to the identity and any two distinct Majorana operators anti-commute.}
+\aitext{This is exactly the algebra satisfied by a set of Pauli strings which pairwise anti-commute.}
+\aitext{Therefore, any choice of $2M$ pairwise anti-commuting Pauli strings on $M$ qubits gives a valid representation of the fermionic operators \cite{Jiang_2020}, and the question becomes which choice is cheapest to implement.}
+
+\subsection{\aitext{Parity and physical operators}}
+\label{section:fermion_parity}
+\aitext{The fermionic parity operator}
+\begin{equation}
+    \label{eq:fermion_parity}
+    \mathcal{P} = \prod_{p=0}^{M-1} (1 - 2n_p) = \prod_{p=0}^{M-1} (-i\gamma_{2p}\gamma_{2p+1})
+\end{equation}
+\aitext{has eigenvalue $+1$ on states with an even number of fermions and $-1$ on states with an odd number of fermions.}
+\aitext{Every Majorana operator anti-commutes with $\mathcal{P}$, and hence any product of an odd number of Majorana operators changes the parity of a state.}
+\aitext{Physical fermionic Hamiltonians commute with $\mathcal{P}$ (the parity superselection rule), and so only contain products of an even number of Majorana operators.}
+\aitext{For example, the number operator and the hopping term between modes $p \neq q$ are given by}
+\begin{align}
+    \label{eq:number_majorana}
+    n_p &= \frac{1}{2}\left(1 + i\gamma_{2p}\gamma_{2p+1}\right), \\
+    \label{eq:hopping_majorana}
+    a_p^\dagger a_q + a_q^\dagger a_p &= \frac{i}{2}\left(\gamma_{2p}\gamma_{2q+1} - \gamma_{2p+1}\gamma_{2q}\right).
+\end{align}
+\aitext{These even operators are the terms we actually need to simulate (e.g. the hopping and interaction terms of the Fermi-Hubbard model).}
+\aitext{As such, for many applications it is enough to represent only the even fermionic operators faithfully.}
+\aitext{This is the property exploited by the local mappings in this part (Section~\ref{section:auxillaryMappings} and Chapter~\ref{section:local_jw_torus}).}
+
+\section{\aitext{Fermion-to-qubit mappings}}
+\label{section:fermion_qubit_mappings}
+\aitext{A qubit has two basis states, just like a single fermionic mode, and so $M$ qubits have the same $2^M$-dimensional Hilbert space as $M$ fermionic modes.}
+\aitext{However, operators acting on different qubits commute, whereas the operators of different fermionic modes anti-commute (Eqn~\eqref{eq:CAR}).}
+\aitext{Hence, we cannot simply replace each mode with a qubit and each $a_p$ with the single-qubit operator $\ket{0}\bra{1}$.}
+
+\aitext{A fermion-to-qubit mapping is a linear map from the Fock space into the Hilbert space of a set of qubits, together with a representation of the fermionic operators as qubit operators which preserves the CAR and acts on the encoded states in the same way as Eqns~\eqref{secondQuant1} and~\eqref{secondQuant2}.}
+\aitext{The fermionic operators are typically represented by Pauli strings, and the anti-commutation between different modes is reproduced by strings which overlap and anti-commute on some shared qubits.}
+\aitext{These mappings fall into two main families:}
+\begin{itemize}
+    \item \aitext{\textbf{Non-local mappings} use exactly $M$ qubits, so the mapping is a unitary transformation between the Fock space and the qubits.} \aitext{Examples include the Jordan-Wigner (Section~\ref{section:jordan-wigner}), Bravyi-Kitaev (Section~\ref{section:bravyi-kitaev}) and ternary tree \cite{Jiang_2020} mappings.} \aitext{The price for this is that the Pauli weight of the fermionic operators grows with the number of modes: $O(M)$ for the Jordan-Wigner mapping and $O(\log M)$ for the Bravyi-Kitaev mapping.}
+    \item \aitext{\textbf{Local mappings} use additional ancilla qubits and encode the Fock space into a subspace of the qubits fixed by a set of stabilisers, so the mapping is an isometry rather than a unitary.} \aitext{In return, even fermionic operators acting on neighbouring modes are mapped to Pauli strings with a constant weight, independent of the number of modes.} \aitext{Examples include the Auxiliary Qubit mapping \cite{Verstraete_2005,steudtner2019quantum} (Section~\ref{section:auxillaryMappings}), the Bravyi-Kitaev superfast mapping \cite{Bravyi_2002} and the compact mapping \cite{derby2021compact}.}
+\end{itemize}
+\aitext{We compare mappings using two figures of merit: the number of qubits required per fermionic mode, and the Pauli weight (the number of qubits acted upon non-trivially) of the mapped Hamiltonian terms, which determines the gate count of a simulation.}
+\aitext{On hardware with limited qubit connectivity, the physical locality of these Pauli strings also matters, which we return to in Section~\ref{section:connectivity}.}
+
+\section{Jordan-Wigner Transformation}
+\label{section:jordan-wigner}
+\aitext{The Jordan-Wigner transform \cite{jordan1993paulische} stores the occupation number of the $i$-th fermionic mode in the $i$-th qubit.} Therefore, all the non-local behaviour (the parity information) has to be encoded in the operators \cite{chiew2021optimal}:
+\begin{align}
+        a_i \rightarrow \left( \bigotimes_{k=0}^{i-1} Z_k \right) \sigma_i^-\\
+        a^{\dagger}_i \rightarrow \left( \bigotimes_{k=0}^{i-1} Z_k \right) \sigma_i^+
+\end{align}
+where
+\begin{align}
+        \sigma^-_i = \frac{1}{2} (X_i + i Y_i) = \ket{0}_i \bra{1}_i\\
+        \sigma^+_i = \frac{1}{2} (X_i - i Y_i) = \ket{1}_i \bra{0}_i 
+\end{align}
+\aitext{The $\bigotimes_{k=0}^{i-1} Z_k$ term is necessary to apply the parity phase shift $(-1)^{\sum_{k=0}^{i-1} f_k}$, where $f_k$ are the occupation numbers (Section~\ref{section:fermion_operators}).} These operators act in exactly the same way on a qubit spin basis as the fermionic creation and annihilation operators act upon the Fock basis in Eqns~\eqref{secondQuant1} and~\eqref{secondQuant2}.
+
+\section{Bravyi-Kitaev Mapping}
+\label{section:bravyi-kitaev}
+\aitext{The Bravyi-Kitaev mapping \cite{Bravyi_2002} stores the parity of fermionic modes in a non-local Fenwick tree data structure \cite{havlivcek2017operator}.} A Fenwick tree \cite{fenwick1994new} is a partial ordering of binary representations where every node is a copy of its parent with one of the $1$s changed to a $0$ as shown in Figure~\ref{fenwick_trees}. \aitext{Below we outline how the Bravyi-Kitaev mapping encodes $M$ fermionic modes:}
+
+First, each fermionic mode is assigned a corresponding qubit and a node in a Fenwick tree. Every qubit stores the total parity of the fermionic modes below it in the Fenwick tree. This allows fermionic operators to be constructed with Pauli-weight $O(\log M)$.
+
+These operators (as shown in~\cite{seeley2012bravyi}) are constructed using three easily calculated subsets of the Fenwick tree: the Update ($U$), Parity ($P$), and Flip ($F$)  sets.
+\begin{dmath*}
+a_i \rightarrow X_{U_i}  \sigma^-_i  Z_{ P_i/F_i} \rightarrow \frac{1}{2}\left( \bigotimes_{j \in U_i} X_j \otimes X_i \otimes \bigotimes_{j \in P_i} Z_j + i \bigotimes_{j \in U_i} X_j \otimes Y_i\otimes \bigotimes_{j \in P_i/F_i} Z_j \right)
+\end{dmath*}
+\begin{dmath*}
+a^{\dagger}_i \rightarrow X_{U_i}  \sigma^+_iZ_{ P_i/F_i} \rightarrow \frac{1}{2}\left( \bigotimes_{j \in U_i} X_j \otimes X_i \otimes \bigotimes_{j \in P_i} Z_j - i \bigotimes_{j \in U_i} X_j \otimes Y_i\otimes \bigotimes_{j \in  P_i/F_i} Z_j \right) 
+\end{dmath*}
+Each of the above sets is defined (similarly to the original formulation \cite{seeley2012bravyi}) as follows :
+
+Use the binary representation: $\alpha = \alpha_{l-1}\ldots \alpha_0$ and $\beta = \beta_{l-1}\ldots \beta_0$, where index $0$ denotes the most significant bit. Define $\prec$ to represent the partial ordering of the Fenwick tree. Fermionic modes are zero-indexed.
+
+\begin{definition} Let the Update Set $U(\alpha)$ be such that $\beta \in U(\alpha)$ if and only if for some $i_0$, $\alpha_{i_0} = 0$ and $\alpha_i = \beta_i$ for $i\geq i_0$ and $\beta_i = 1$ for $i \leq i_0$. Equivalent to $\beta \in U(\alpha)$ if and only if $\alpha \prec \beta$.
+\end{definition}
+
+\begin{definition} Let the Parity set $P(\alpha)$ contain elements $\beta \in P(\alpha)$ if and only if for some $i_0$: $\alpha_{i_0} = 1$, $\beta_{i_0} = 0$, $\beta_i = \alpha_i$ for $i> i. 0$ and $\beta_i = 1$ for $i< i_0$, then $
+        \sum_{j \in P(i)} q_j = \sum_{j < i} f_j$
+\end{definition}
+
+\begin{definition} Let the Flip set $F(\alpha)$ contain elements $\beta \in F(\alpha)$ if and only if for some $i_0$: $\beta_{i_0} = 0$, $\beta_i = \alpha_i$ for $i\neq i_0$ and $\alpha_i = 1$ for $i\leq i_0$, then $
+ \sum_{j \in F(i)} q_j = \sum_{j \prec i} f_j$
+\end{definition}
+
+\aitext{Need to add more intuitive definition of update, parity and flip set}
+
+Examples of these sets are given in Figure~\ref{fenwick_trees}. \aitext{We present three simple algorithms for generating these sets which will later be used in our construction (Section~\ref{section:Hybridmapping}): \hyperref[GenerateUpdateSet]{\textsc{GenerateUpdateSet}}, \hyperref[GenerateParitySet]{\textsc{GenerateParitySet}}, and \hyperref[GenerateFlipSet]{\textsc{GenerateFlipSet}}.} Our construction may be regarded as a particular extension of the Bravyi-Kitaev mapping. Previous extensions of the Bravyi-Kitaev mapping have combined the Bravyi-Kitaev fast and super-fast mappings to logarithmically reduce the Pauli weight of fermionic operators \cite{Setia_2019}.
+\begin{figure}[htbp]
+  \centering
+\begin{tikzpicture}[nodes={draw, circle}, ->]
+        \node[fill = green!20]{111}
+                child{node {110}}
+                child{node {101}
+                        child{ node{100} }
+                }
+                child{node {011}
+                        child [missing]
+                        child{node[fill = blue!20]{010}}
+                        child{node[fill = blue!20]{001} 
+                                child{node{000}}
+                        }
+                };
+\end{tikzpicture}
+\begin{tikzpicture}[nodes={draw, circle}, ->]
+        \node{111}
+                child{node{110}}
+                child{node {101}
+                        child{ node[fill= red!20]{100} }
+                }
+                child{node[fill = red!20] {011}
+                        child [missing]
+                        child{node{010}}
+                        child{node{001} 
+                                child{node{000}}
+                        }
+                };
+\end{tikzpicture}
+\caption{\label{fenwick_trees} \textbf{Top:}  Update set (green) and Flip set (blue) for $i=3$ $(011)$ on Fenwick tree with $M=8$. \textbf{Bottom:} Parity set (red) for $i=5$ $(101)$ on Fenwick tree with $M=8$.}
+\end{figure} \noindent
+
+\begin{algorithm}[htbp]
+\caption{\textsc{GenerateUpdateSet}\label{GenerateUpdateSet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$, Number of fermionic modes: $M$}
+\Ensure{Update Set $U_{\alpha}$}
+\State updateSet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\State $\beta \gets \alpha$
+\For{$i$ counting from $0$ to $l-1$}
+    \If{$\alpha_i$ is $0$}
+        \State $\beta \gets \beta_{l-1}\ldots\beta_{i+1}1\beta_{i-1}\ldots\beta_0$
+        \If{$\beta < M$}
+            \State Add $\beta$ to updateSet
+        \EndIf
+    \EndIf
+\EndFor
+
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+    \caption{\label{GenerateParitySet}\textsc{GenerateParitySet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$}
+\Ensure{Parity Set $P_{\alpha}$}
+\State paritySet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\For{$i$ counting down from $l-1$ to $0$}
+    \If{$\alpha_i$ is $1$}
+        \State $\beta \gets \alpha_{l-1}\alpha_{l-2}\ldots\alpha_{i+1}01\ldots 1$
+        \State Add $\beta$ to paritySet 
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}[htbp]
+    \caption{\label{GenerateFlipSet}\textsc{GenerateFlipSet}}
+\begin{algorithmic}[1]
+\Require{Fermionic enumeration: $\alpha$}
+\Ensure{Flip Set $F_{\alpha}$}
+\State flipSet = \{\}
+\State $l \gets $ length of binary representation of $\alpha$
+\State $i \gets 0$
+\While{$\alpha_i$ is $1$}
+    \State $\beta \gets \alpha_{l-1}\ldots \alpha_{i+1}0\alpha_{i-1} \ldots \alpha_0$
+    \State Add $\beta$ to flipSet
+    \State $i \gets i + 1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Auxiliary Qubit Mapping}
+\label{section:auxillaryMappings}
+Though originally pioneered by \cite{Verstraete_2005}, here we recall the formalization of the auxiliary mappings from~\cite{steudtner2019quantum}. The principle behind auxiliary mapping schemes is to create stabilisers which are similar to non-local interaction terms in the Hamiltonian, so they can be used to cancel each other out. For example, consider an $n$-qubit Hamiltonian consisting of $m$ Pauli-strings $h_i$ some of which contain a non-local Pauli-string $p$:
+\begin{equation}
+    H = \sum_{i=0}^m h_i
+\end{equation}
+\begin{itemize}
+\item Let $\ket{\psi}_S$ be an arbitrary state on the $n$-qubit system ($\mathcal{H}_S$)
+\item Introduce an ancillary qubit $\ket{0}_A$ ($\mathcal{H}_A$)
+\item Entangle the ancilla with the $n$-qubit state by applying a given unitary $V$
+\begin{equation}
+    V \ket{\psi}_S \ket{0}_A = \ket{\tilde \psi}_{SA}
+\end{equation}
+\item Find $\sigma$ such that $(p \otimes \sigma)$ is a stabiliser:
+\begin{equation}
+    (p \otimes \sigma) \ket{\tilde \psi}_{SA} = \ket{\tilde \psi}_{SA}
+\end{equation}
+\item Modify $H$ so it commutes with the stabiliser (\ref{eq:commute_with_hamiltonian}) and thus acting with the modified Hamiltonian $\tilde H$ on a stabiliser state always produces another stabiliser state. This involves adding an operator $\kappa$ to each term $h_i$ in the Hamiltonian that anti-commutes with $(p \otimes \sigma)$ to produce a commuting term $h_i^{(\kappa)} = h_i \otimes \kappa$. This modification must be such that its action on the entangled system is equivalent to the action of the original Hamiltonian on the $n$-qubit state (\ref{eq:equivalent_to_original_hamiltonian}).
+\begin{equation}
+\label{eq:commute_with_hamiltonian}
+    H^{(\kappa)}(p \otimes \sigma)  \ket{\tilde \psi}_{SA} =(p \otimes \sigma)  H^{(\kappa)}\ket{\tilde \psi}_{SA}  
+\end{equation}
+\begin{equation}
+    \label{eq:equivalent_to_original_hamiltonian}
+    H^{(\kappa)}\ket{\tilde \psi}_{SA} = V (H \otimes I) \ket{\psi}_S \ket{0}_A
+\end{equation}
+\item Now we can use the stabiliser to cancel out the non-local $p$ string in the Hamiltonian to get a simplified Hamiltonian $\tilde H$ which is logically identical.
+\begin{equation}
+   \tilde h_i = \begin{cases} h_i^{(\kappa)} (p \otimes \sigma)  &  p \in h_i \\ 
+   h_i^{(\kappa)} & p \notin h_i \end{cases}
+\end{equation}
+\begin{equation}
+    \tilde H = \sum_{i=0}^m \tilde h_i
+\end{equation}
+\end{itemize}
+To perform this procedure to remove multiple non-local strings $p_i$, we can simply repeat the process with additional ancillas. However as the stabilisers $p_i \otimes \sigma_i$ must share common stabiliser states, it is only possible to simultaneously remove commuting strings.
+
+\section{\aitext{Bravyi-Kitaev Superfast Mapping}}
+\label{section:bksf}
+\aitext{The first local fermion-to-qubit mappings in two dimensions were constructed by Bravyi and Kitaev \cite{Bravyi_2002}, Verstraete and Cirac \cite{Verstraete_2005}, and Ball \cite{Ball_gauge}.}
+\aitext{Here we review the Bravyi-Kitaev superfast (BKSF) mapping, which places the fermionic modes on the vertices of a graph $G = (V, E)$ and one qubit on every edge.}
+\aitext{Rather than mapping the individual creation and annihilation operators, the BKSF mapping only represents the even fermionic operators (Section~\ref{section:fermion_parity}).}
+\aitext{It does this using the vertex and edge operators}
+\begin{equation}
+    \label{eq:bksf_operators}
+    B_j = -i\gamma_{2j}\gamma_{2j+1}, \qquad A_{jk} = -i\gamma_{2j}\gamma_{2k},
+\end{equation}
+\aitext{defined for every vertex $j \in V$ and every edge $(j,k) \in E$.}
+\aitext{On a connected graph these generate all of the even fermionic operators, for example}
+\begin{equation}
+    n_j = \frac{1}{2}\left(1 - B_j\right), \qquad a^\dagger_j a_k + a^\dagger_k a_j = -\frac{i}{2}\left(A_{jk}B_k + B_jA_{jk}\right).
+\end{equation}
+\aitext{Every $B_j$ and $A_{jk}$ is Hermitian and squares to the identity.}
+\aitext{The vertex operators all commute with each other, whereas an edge operator $A_{jk}$ anti-commutes with $B_j$, $B_k$ and every other edge operator which shares exactly one vertex with it, and commutes with everything else.}
+\aitext{Finally, the product of the edge operators around any closed loop $j_0 \rightarrow j_1 \rightarrow \cdots \rightarrow j_{\ell-1} \rightarrow j_0$ in $G$ is fixed:}
+\begin{equation}
+    \label{eq:bksf_loop}
+    i^{\ell} A_{j_0j_1}A_{j_1j_2}\cdots A_{j_{\ell-1}j_0} = 1.
+\end{equation}
+
+\aitext{The BKSF mapping reproduces these relations on the qubits using}
+\begin{equation}
+    \label{eq:bksf_qubits}
+    B_j \rightarrow \prod_{k:(j,k)\in E} Z_{jk}, \qquad A_{jk} \rightarrow \epsilon_{jk}\, X_{jk} \prod_{l <_j k} Z_{jl} \prod_{l <_k j} Z_{kl},
+\end{equation}
+\aitext{where $l <_j k$ denotes a fixed ordering of the edges at vertex $j$, and $\epsilon_{jk} = -\epsilon_{kj} = \pm 1$.}
+\aitext{These Pauli strings satisfy all of the commutation relations above, but not the loop condition (Eqn~\eqref{eq:bksf_loop}).}
+\aitext{Instead, the loop conditions become stabilisers, and the fermions are encoded in their joint $+1$ eigenspace.}
+\aitext{As there is one independent loop condition for every independent cycle of $G$, this code space has dimension $2^{|E| - (|E| - |V| + 1)} = 2^{|V|-1}$.}
+\aitext{This is exactly the dimension of the even sector of $|V|$ fermionic modes, which is consistent with the parity $\mathcal{P} = \prod_j B_j$ being mapped to the identity (every edge appears twice in the product).}
+\aitext{Hence, the BKSF mapping only encodes the even fermionic sector.}
+
+\aitext{In return, every vertex and edge operator is mapped to a Pauli string of weight at most $2d-1$, where $d$ is the maximum degree of $G$, independent of the number of modes.}
+\aitext{On the square lattice with periodic boundaries there are twice as many edges as vertices, so the BKSF mapping uses two qubits per fermionic mode.}
+\aitext{Later local mappings have reduced this ratio, e.g. to 1.25 qubits per mode \cite{chen2022equivalence}, and the Hybrid\+ mapping of Chapter~\ref{section:hybrid_mappings} reduces it further.}
+
+\section{\aitext{Tensor networks}}
+\label{section:tensor_networks}
+\aitext{In Chapter~\ref{section:local_jw_torus} we construct fermion-to-qubit mappings as tensor networks, so we briefly review the notation here (see \cite{bridgeman_hand-waving_2017,Cirac_2021} for detailed introductions).}
+\aitext{A tensor is a multi-dimensional array of numbers, which we draw as a shape with one leg for each index.}
+\aitext{Connecting the legs of two tensors denotes a contraction (i.e. a sum over the shared index).}
+\aitext{A tensor network is a collection of tensors contracted in this way.}
+\aitext{For a fixed bond dimension, it can represent a state or operator on many sites using a number of parameters which only grows linearly with the number of sites.}
+
+\aitext{A matrix product operator (MPO) represents an operator on a ring of $M$ sites as}
+\begin{equation}
+    \label{eq:mpo}
+    O(B) = \sum_{\{i_k\},\{j_k\}} \text{Tr}\left(B A^{i_0j_0} A^{i_1j_1}\cdots A^{i_{M-1}j_{M-1}}\right) \ket{i_0 i_1 \ldots i_{M-1}}\bra{j_0 j_1 \ldots j_{M-1}},
+\end{equation}
+\aitext{where each $A^{ij}$ is a $D \times D$ matrix acting on the virtual space, $D$ is the bond dimension, and the $D\times D$ matrix $B$ sets the boundary condition (Figure~\ref{fig:mpo}).}
+\aitext{A projected entangled pair operator (PEPO) generalises an MPO to an arbitrary graph, with a tensor on each vertex and the virtual legs contracted along the edges \cite{Cirac_2021}.}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[tensor/.style={draw, fill=gray!15, minimum size=0.7cm}]
+        \foreach \k/\lab in {0/0,1/1,2/2,4/{M-1}} {
+            \node[tensor] (A\k) at (1.5*\k,0) {$A$};
+            \draw (A\k.north) -- ++(0,0.4) node[above] {$i_{\lab}$};
+            \draw (A\k.south) -- ++(0,-0.4) node[below] {$j_{\lab}$};
+        }
+        \node at (4.5,0) {$\cdots$};
+        \draw (A0) -- (A1);
+        \draw (A1) -- (A2);
+        \draw (A2) -- (3.9,0);
+        \draw (5.1,0) -- (A4);
+        \node[draw, circle, fill=white, inner sep=1.5pt] (B) at (3,-1.7) {$B$};
+        \draw (A4.east) -- ++(0.4,0) |- (B.east);
+        \draw (A0.west) -- ++(-0.4,0) |- (B.west);
+    \end{tikzpicture}
+    \caption{\label{fig:mpo}\aitext{A matrix product operator on a ring of $M$ sites (Eqn~\eqref{eq:mpo}).} \aitext{Each tensor $A$ has an upper and a lower physical leg ($i_k$ and $j_k$), and the virtual legs are contracted around the ring through the boundary matrix $B$.}}
+\end{figure}
+
+\aitext{The main tool we use is the symmetries of the individual tensors.}
+\aitext{Suppose that applying an operator $U$ to the physical leg of a tensor is equivalent to applying $V$ and $V^{-1}$ to its virtual legs:}
+\begin{equation}
+    \label{eq:mpo_symmetry}
+    \sum_{i'} U_{ii'}A^{i'j} = VA^{ij}V^{-1}.
+\end{equation}
+\aitext{If we apply $U$ to every site of the MPO, then the $V^{-1}$ of each tensor cancels the $V$ of its neighbour, and only the boundary is changed:}
+\begin{equation}
+    \label{eq:mpo_pull_through}
+    U^{\otimes M} O(B) = O(V^{-1}BV).
+\end{equation}
+\aitext{Hence, the symmetry can be pulled through the bulk of the network and absorbed into the boundary condition.}
+\aitext{In particular, for a $\mathbb{Z}_2$ symmetry, if $B$ commutes with $V$ then the output of $O(B)$ lies in the $+1$ charge sector of $U^{\otimes M}$, and if $B$ anti-commutes with $V$ it lies in the $-1$ charge sector.}
+\aitext{Therefore, the boundary condition of an MPO determines which charge sector it maps onto.}
+\aitext{The same argument applies to symmetries which act on only some of the legs of a tensor, and this is how operators are moved from one side of the PEPO to the other in Chapter~\ref{section:local_jw_torus}.}
+
+\subsection{\aitext{Graded tensor networks}}
+\label{section:graded_tn}
+\aitext{To represent fermions with tensor networks we must account for the anti-commutation of fermions which live on different tensors.}
+\aitext{Graded tensor networks do this by assigning a parity to every basis state of every leg, and keeping track of the signs produced when odd degrees of freedom are reordered \cite{Bultinck_2017,bultinck_fermionic_2018,Cirac_2021}.}
+Curved brackets will be used to denote fermionic degrees of freedom, while the usual bra-ket notation will be used for the qubit degrees of freedom. We can consider curved brackets to be defined in terms of creation operators acting on the vacuum with $|1) = c^{\dagger}|\Omega), |0) = |\Omega)$ and hence:
+\begin{equation}
+    |a)|b) = (-1)^{ab}|b)|a),\quad \text{Tr}( |a) (b|) = \delta_{ab}(-1)^{a}.
+\end{equation}
+\aitext{In particular, two odd states pick up a minus sign when they are swapped, exactly as two creation operators do (Eqn~\eqref{eq:CAR}).}
+\aitext{A tensor is even if all of its non-zero components have even total parity.}
+\aitext{Even tensors commute with every other tensor, so a network built only from even tensors does not depend on the order in which we write its tensors.}
+\aitext{Hence, such a network is specified uniquely by its diagram, as long as we fix an arrow on every contracted leg and an ordering of the legs of every tensor.}
+\aitext{Odd tensors can still be included, but moving them through the network produces additional signs which must be tracked carefully.}
+
+\aitext{Throughout this part we refer to the fermionic $\invbreve X$ and $\invbreve Z$ operators which we define as:}
+\begin{equation}
+    \label{eq:fermionic_XZ}
+   \invbreve{X} = \sum_a |a+1) (a|, \quad \invbreve{Z} = \sum_a (-1)^a |a) (a|.
+\end{equation}
+\aitext{For a single fermionic mode these are the Majorana operator $\invbreve X = c + c^\dagger$ and the local parity $\invbreve Z = 1 - 2c^\dagger c$ (Section~\ref{section:majoranas}).}
+\aitext{As such, $\invbreve X$ is odd and changes the parity of a state, whereas $\invbreve Z$ is even.}
+
+\section{\aitext{Symmetries, dualities and boundary conditions}}
+\label{section:dualities}
+\aitext{The local fermion-to-qubit mappings in this part are best understood as duality transformations, which exchange the symmetries and boundary conditions of a system \cite{Chen_2018,Shukla_2020}.}
+\aitext{In this section we introduce charge sectors and boundary conditions, show how they are mixed by the Jordan-Wigner transformation on a ring, and then describe the Kramers-Wannier duality and gauging.}
+
+\subsection{\aitext{Charge sectors and twisted boundary conditions}}
+\label{section:charge_sectors}
+\aitext{Consider a system with a global $\mathbb{Z}_2$ symmetry $S$ (i.e. $S^2 = 1$ and $[H, S] = 0$).}
+\aitext{For fermions this is the parity $\mathcal{P}$ (Section~\ref{section:fermion_parity}), and for a chain of spins it is often $\prod_i X_i$.}
+\aitext{As $S$ commutes with $H$, the Hilbert space splits into the $+1$ and $-1$ eigenspaces of $S$, which we call the even and odd charge sectors.}
+
+\aitext{On a ring of $M$ sites we must also choose how the terms which cross the boundary between site $M-1$ and site $0$ are defined.}
+\aitext{For example, the transverse field Ising model on a ring is}
+\begin{equation}
+    \label{eq:ising_ring}
+    H_{\text{Ising}} = -\sum_{i=0}^{M-2} Z_iZ_{i+1} - \tau Z_{M-1}Z_0 - h\sum_{i=0}^{M-1}X_i,
+\end{equation}
+\aitext{where $\tau = +1$ gives periodic boundary conditions and $\tau = -1$ gives twisted (antiperiodic) boundary conditions.}
+\aitext{The twisted boundary condition is obtained by conjugating the boundary term with the symmetry on a single site, since $X_0 Z_{M-1}Z_0 X_0 = -Z_{M-1}Z_0$.}
+\aitext{Hence, a twist can be thought of as a symmetry defect on a single link of the ring.}
+\aitext{Applying the symmetry to a single site moves the defect onto a neighbouring link, so only its presence matters, not its position.}
+\aitext{Similarly, for fermions on a ring the hopping term across the boundary, $\tau(a^\dagger_{M-1}a_0 + a^\dagger_0 a_{M-1})$, gives periodic ($\tau = +1$) and antiperiodic ($\tau = -1$) boundary conditions.}
+\aitext{Therefore, a system on a ring has four topological sectors, labelled by its charge sector and its boundary condition.}
+
+\subsection{\aitext{The Jordan-Wigner transformation on a ring}}
+\label{section:jw_ring}
+\aitext{The Jordan-Wigner transformation (Section~\ref{section:jordan-wigner}) maps the hopping terms in the bulk of a fermionic chain to local spin operators:}
+\begin{equation}
+    \label{eq:jw_bulk_hopping}
+    a^\dagger_i a_{i+1} + a^\dagger_{i+1} a_i \rightarrow \frac{1}{2}\left(X_iX_{i+1} + Y_iY_{i+1}\right).
+\end{equation}
+\aitext{However, the hopping term across the boundary of the ring passes through the Jordan-Wigner string of every other mode, and so it picks up the parity of the whole system:}
+\begin{equation}
+    \label{eq:jw_boundary_hopping}
+    a^\dagger_{M-1} a_0 + a^\dagger_0 a_{M-1} \rightarrow -\frac{\mathcal{P}}{2}\left(X_{M-1}X_0 + Y_{M-1}Y_0\right), \qquad \mathcal{P} \rightarrow \prod_{k=0}^{M-1} Z_k.
+\end{equation}
+\aitext{Hence, the boundary condition of the spins depends on the charge sector of the fermions.}
+\aitext{For periodic fermions, the even sector ($\mathcal{P} = +1$) is mapped to antiperiodic spins and the odd sector ($\mathcal{P} = -1$) is mapped to periodic spins, and for antiperiodic fermions the roles are reversed.}
+\aitext{It is important to note that this makes the Jordan-Wigner transformation non-local on a ring: a local fermionic Hamiltonian is mapped to a spin Hamiltonian whose boundary term contains the global operator $\mathcal{P}$.}
+\aitext{Luckily, as $\mathcal{P}$ commutes with the Hamiltonian, we can treat each charge sector separately and replace $\mathcal{P}$ by its eigenvalue.}
+\aitext{In Chapter~\ref{section:local_jw_torus} we address the analogous problem for local fermion-to-qubit mappings on the torus, where there are boundaries in two directions.}
+
+\subsection{\aitext{Kramers-Wannier duality}}
+\label{section:kramers_wannier}
+\aitext{The canonical example of a duality is the Kramers-Wannier duality of the transverse field Ising model \cite{aasen2016topological}.} % TODO: cite Kramers & Wannier (1941), not yet in references.bib
+\aitext{It maps the spins on the sites of the ring to dual spins on the links:}
+\begin{equation}
+    \label{eq:kramers_wannier}
+    X_i \rightarrow \tilde Z_{i-1/2}\tilde Z_{i+1/2}, \qquad Z_iZ_{i+1} \rightarrow \tilde X_{i+1/2}.
+\end{equation}
+\aitext{This exchanges the interaction and field terms of Eqn~\eqref{eq:ising_ring}, so the model at field $h$ is mapped to $h$ times the model at field $1/h$, and the ordered and disordered phases are exchanged.}
+\aitext{Only operators which commute with the symmetry $\prod_i X_i$ can be mapped, so the duality is not a unitary transformation of the whole Hilbert space.}
+
+\aitext{Further, on a ring the duality exchanges charge sectors with boundary conditions.}
+\aitext{The symmetry $\prod_i X_i$ is the product of all the field terms, and so it is mapped to the product of $\tilde Z_{i-1/2}\tilde Z_{i+1/2}$ around the ring.}
+\aitext{This product is the identity, except for the sign $\tilde\tau$ carried by the term which crosses the boundary of the dual ring.}
+\aitext{Hence, the charge sector of the original spins becomes the boundary condition of the dual spins.}
+\aitext{By the same argument applied to the interaction terms, the boundary condition $\tau$ of the original spins becomes the charge sector $\prod_i \tilde X_{i+1/2}$ of the dual spins.}
+\aitext{The duality can be written as an MPO (Section~\ref{section:tensor_networks}), and the boundary condition of this MPO then decides which pair of sectors it maps between \cite{Lootens_2023,wille_topological_2023}.}
+
+\subsection{\aitext{Gauging and local fermion-to-qubit mappings}}
+\label{section:gauging}
+\aitext{Fermion-to-qubit mappings are dualities of the same kind, obtained by gauging the global fermionic parity symmetry \cite{Chen_2018}.}
+\aitext{Gauging a global symmetry introduces new degrees of freedom on the edges of the interaction graph (the gauge field), together with a local constraint at every vertex (Gauss's law), so that the symmetry is imposed locally rather than globally \cite{Haegeman_2015}.}
+\aitext{The fermionic matter on the vertices can then be disentangled from the gauge field \cite{Zohar_2018}, which leaves a system of spins on the edges with a constraint on every cycle of the graph.}
+\aitext{The BKSF mapping (Section~\ref{section:bksf}) has exactly this structure, with one qubit on every edge and a stabiliser on every cycle.}
+\aitext{It is important to note that this construction only maps the even fermionic sector.}
+\aitext{How to also map the odd sector, and the periodic and twisted boundary conditions of the torus, is the subject of Chapter~\ref{section:local_jw_torus}.}
