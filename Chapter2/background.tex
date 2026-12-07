@@ -26,7 +26,7 @@ We present two contributions, each based upon a separate paper:
 
 \chapter{\aitext{Background}}
 \label{section:fermion_preliminaries}
-In this chapter we introduce the necessary background for the fermion-to-qubit mappings presented in this part. \aitext{We begin by reviewing fermionic operators and their anti-commutation relations (Section~\ref{section:fermion_operators}), and then give a brief definition of fermion-to-qubit mappings (Section~\ref{section:fermion_qubit_mappings}).} We then introduce the Jordan-Wigner mapping (Section~\ref{section:jordan-wigner}), the Bravyi-Kitaev mapping (Section~\ref{section:bravyi-kitaev}), and the Auxiliary Qubit mapping (Section~\ref{section:auxillaryMappings}). \aitext{Finally, we review the Bravyi-Kitaev superfast mapping (Section~\ref{section:bksf}), tensor networks (Section~\ref{section:tensor_networks}), and the relationship between symmetries, dualities and boundary conditions (Section~\ref{section:dualities}), which underpin Chapter~\ref{section:local_jw_torus}.}
+In this chapter we introduce the necessary background for the fermion-to-qubit mappings presented in this part. \aitext{We begin by reviewing fermionic operators and their anti-commutation relations (Section~\ref{section:fermion_operators}), and then give a brief definition of fermion-to-qubit mappings (Section~\ref{section:fermion_qubit_mappings}).} We then introduce the Jordan-Wigner mapping (Section~\ref{section:jordan-wigner}), the Bravyi-Kitaev mapping (Section~\ref{section:bravyi-kitaev}), and the Auxiliary Qubit mapping (Section~\ref{section:auxillaryMappings}). \aitext{Finally, we review the Bravyi-Kitaev superfast mapping (Section~\ref{section:bksf}), the Derby-Klassen compact mapping (Section~\ref{section:dk_compact}), tensor networks (Section~\ref{section:tensor_networks}), and the relationship between symmetries, dualities and boundary conditions (Section~\ref{section:dualities}), which underpin Chapter~\ref{section:local_jw_torus}.}
 
 \section{Fermionic operators}
 \label{section:fermion_operators}
@@ -114,7 +114,7 @@ In this chapter we introduce the necessary background for the fermion-to-qubit m
 \aitext{These mappings fall into two main families:}
 \begin{itemize}
     \item \aitext{\textbf{Non-local mappings} use exactly $M$ qubits, so the mapping is a unitary transformation between the Fock space and the qubits.} \aitext{Examples include the Jordan-Wigner (Section~\ref{section:jordan-wigner}), Bravyi-Kitaev (Section~\ref{section:bravyi-kitaev}) and ternary tree \cite{Jiang_2020} mappings.} \aitext{The price for this is that the Pauli weight of the fermionic operators grows with the number of modes: $O(M)$ for the Jordan-Wigner mapping and $O(\log M)$ for the Bravyi-Kitaev mapping.}
-    \item \aitext{\textbf{Local mappings} use additional ancilla qubits and encode the Fock space into a subspace of the qubits fixed by a set of stabilisers, so the mapping is an isometry rather than a unitary.} \aitext{In return, even fermionic operators acting on neighbouring modes are mapped to Pauli strings with a constant weight, independent of the number of modes.} \aitext{Examples include the Auxiliary Qubit mapping \cite{Verstraete_2005,steudtner2019quantum} (Section~\ref{section:auxillaryMappings}), the Bravyi-Kitaev superfast mapping \cite{Bravyi_2002} and the compact mapping \cite{derby2021compact}.}
+    \item \aitext{\textbf{Local mappings} use additional ancilla qubits and encode the Fock space into a subspace of the qubits fixed by a set of stabilisers, so the mapping is an isometry rather than a unitary.} \aitext{In return, even fermionic operators acting on neighbouring modes are mapped to Pauli strings with a constant weight, independent of the number of modes.} \aitext{Examples include the Auxiliary Qubit mapping \cite{Verstraete_2005,steudtner2019quantum} (Section~\ref{section:auxillaryMappings}), the Bravyi-Kitaev superfast mapping \cite{Bravyi_2002} (Section~\ref{section:bksf}) and the compact mapping \cite{derby2021compact} (Section~\ref{section:dk_compact}).}
 \end{itemize}
 \aitext{We compare mappings using two figures of merit: the number of qubits required per fermionic mode, and the Pauli weight (the number of qubits acted upon non-trivially) of the mapped Hamiltonian terms, which determines the gate count of a simulation.}
 \aitext{On hardware with limited qubit connectivity, the physical locality of these Pauli strings also matters, which we return to in Section~\ref{section:connectivity}.}
@@ -323,6 +323,75 @@ To perform this procedure to remove multiple non-local strings $p_i$, we can sim
 \aitext{In return, every vertex and edge operator is mapped to a Pauli string of weight at most $2d-1$, where $d$ is the maximum degree of $G$, independent of the number of modes.}
 \aitext{On the square lattice with periodic boundaries there are twice as many edges as vertices, so the BKSF mapping uses two qubits per fermionic mode.}
 \aitext{Later local mappings have reduced this ratio, e.g. to 1.25 qubits per mode \cite{chen2022equivalence}, and the Hybrid\+ mapping of Chapter~\ref{section:hybrid_mappings} reduces it further.}
+
+\section{\aitext{Derby-Klassen compact mapping}}
+\label{section:dk_compact}
+\aitext{The BKSF mapping places a qubit on every edge of the interaction graph, so on the square lattice it needs two qubits for every fermionic mode.}
+\aitext{Derby and Klassen \cite{derby2021compact} instead place one qubit on every vertex of the square lattice and one auxiliary qubit on every second face, which gives a local mapping with only 1.5 qubits per mode.}
+\aitext{As with the BKSF mapping, only the even fermionic operators are represented, through the vertex and edge operators $B_j$ and $A_{jk}$ of Eqn~\eqref{eq:bksf_operators} (which Derby and Klassen denote by $V_j$ and $E_{jk}$).}
+
+\aitext{We colour the faces of the square lattice as a checkerboard, and call the faces of one colour even and the faces of the other colour odd (Figure~\ref{fig:dk_compact}).}
+\aitext{Every edge borders exactly one even face and one odd face, and we write $f(j,k)$ for the odd face adjacent to the edge $(j,k)$.}
+\aitext{Each odd face carries a single face qubit, and as there is one odd face for every two vertices, the mapping uses 1.5 qubits per fermionic mode.}
+\aitext{The edges are oriented so that they circulate around the even faces, clockwise and anti-clockwise in alternating rows of faces.}
+\aitext{For an edge oriented from $j$ to $k$, the vertex and edge operators are then mapped to}
+\begin{equation}
+    \label{eq:dk_mapping}
+    B_j \rightarrow Z_j, \qquad A_{jk} \rightarrow \begin{cases} \eta_{jk}\, X_j Y_k X_{f(j,k)} & (j,k) \text{ vertical}, \\ X_j Y_k Y_{f(j,k)} & (j,k) \text{ horizontal}, \end{cases}
+\end{equation}
+\aitext{with $A_{kj} = -A_{jk}$, where $\eta_{jk} = -1$ for vertical edges oriented upwards and $\eta_{jk} = +1$ otherwise.}
+% TODO: check that the orientation and sign conventions match the figures of derby2021compact exactly. The conventions above were checked numerically (Claude) on 4x4 and 8x8 tori: all commutation relations hold, every odd-face loop equals +1 exactly, and every even-face loop is a weight-8 Pauli string.
+\aitext{These Pauli strings satisfy all of the commutation relations of the vertex and edge operators given in Section~\ref{section:bksf}.}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tikzpicture}[x=1.5cm, y=1.5cm]
+        % odd faces, each carrying a face qubit
+        \foreach \r/\k in {0/1, 1/0, 1/2, 2/1} {
+            \fill[gray!20] (\k, -\r) rectangle (\k+1, -\r-1);
+            \node[draw, fill=black, minimum size=5pt, inner sep=0pt] at (\k+0.5, -\r-0.5) {};
+        }
+        % horizontal edges: rightwards on rows 0 and 2, leftwards on rows 1 and 3
+        \foreach \r in {0, 2} { \foreach \c in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c+1, -\r);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r) -- (\c+0.58, -\r);
+        } }
+        \foreach \r in {1, 3} { \foreach \c in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c+1, -\r);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c+1, -\r) -- (\c+0.42, -\r);
+        } }
+        % vertical edges: upwards on columns 0 and 2, downwards on columns 1 and 3
+        \foreach \c in {0, 2} { \foreach \r in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c, -\r-1);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r-1) -- (\c, -\r-0.42);
+        } }
+        \foreach \c in {1, 3} { \foreach \r in {0, 1, 2} {
+            \draw[thick] (\c, -\r) -- (\c, -\r-1);
+            \draw[thick, -{Stealth[length=2.6mm]}] (\c, -\r) -- (\c, -\r-0.58);
+        } }
+        % vertex qubits
+        \foreach \r in {0, ..., 3} { \foreach \c in {0, ..., 3} {
+            \node[circle, draw, fill=white, minimum size=9pt, inner sep=0pt] at (\c, -\r) {};
+        } }
+        \node[above left=0pt] at (1, -1) {$j$};
+        \node[above right=0pt] at (2, -1) {$k$};
+        \node[above right=1pt] at (1.5, -0.5) {$f$};
+    \end{tikzpicture}
+    \caption{\aitext{The Derby-Klassen compact mapping on a $4 \times 4$ patch of the square lattice.} \aitext{Each vertex carries a qubit (open circle) and each shaded odd face carries a face qubit (black square).} \aitext{The edges circulate around the unshaded even faces, and an edge oriented from $j$ to $k$ is mapped to $X_jY_k$ together with $X$ or $Y$ on the face qubit of its odd face $f$ (Eqn~\eqref{eq:dk_mapping}).}}
+    \label{fig:dk_compact}
+\end{figure}
+
+\aitext{The face qubits are placed so that the loop condition (Eqn~\eqref{eq:bksf_loop}) around every odd face holds exactly.}
+\aitext{The four edges around an odd face act on the same face qubit, and the product of their images is the identity.}
+\aitext{Around an even face, however, each edge borders a different odd face, and the product of the four edge operators is a Pauli string of weight 8.}
+\aitext{It acts as $Z$ on the four vertex qubits of the face and as $X$ or $Y$ on the face qubits of the four neighbouring odd faces.}
+\aitext{These loop conditions become the stabilisers of the code, exactly as in the BKSF mapping, and the fermions are encoded in their joint $+1$ eigenspace.}
+
+\aitext{Every vertex operator is mapped to a single-qubit Pauli operator, and every edge operator to a Pauli string of weight 3.}
+\aitext{A hopping term $-\frac{i}{2}(A_{jk}B_k + B_jA_{jk})$ also has Pauli weight 3, as multiplying by a vertex operator only changes the Pauli operator acting on that vertex qubit.}
+\aitext{Therefore, the compact mapping maps every nearest-neighbour term of a square lattice Hamiltonian to a Pauli string of weight at most 3, using only 1.5 qubits per mode.}
+\aitext{Chen and Xu later showed that it is equivalent to the BKSF mapping on a hexagonal lattice combined with a re-pairing of the Majorana operators, and used this to construct a super-compact mapping with 1.25 qubits per mode \cite{chen_equivalence_2023}.}
+\aitext{The compact mapping is one of the benchmarks for the Hybrid mappings of Chapter~\ref{section:hybrid_mappings}, and in Chapter~\ref{section:local_jw_torus} we reconstruct it with our PEPO framework and extend it to the Fermi-Hubbard model.}
 
 \section{\aitext{Tensor networks}}
 \label{section:tensor_networks}
