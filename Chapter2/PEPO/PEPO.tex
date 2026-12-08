@@ -449,13 +449,13 @@ Our mapping framework allows us to easily extend any construction to incorporate
 \aitext{For each spin species these are}
 \begin{equation}
     \label{eq:dk_edge_vertex}
-    A_{ij,\sigma} = -i\,\invbreve X_{i,\sigma}\invbreve X_{j,\sigma}, \qquad B_{i,\sigma} = \invbreve Z_{i,\sigma},
+    E_{ij,\sigma} = -i\,\invbreve X_{i,\sigma}\invbreve X_{j,\sigma}, \qquad V_{i,\sigma} = \invbreve Z_{i,\sigma},
 \end{equation}
 \aitext{since $\invbreve X_{i,\sigma}$ and $\invbreve X_{i,\sigma}\invbreve Z_{i,\sigma}$ are (up to a phase) the two Majorana operators of the mode $(i,\sigma)$ (Eqn~\eqref{eq:majoranas}).}
 \aitext{Using the expressions for the number and hopping operators in Section~\ref{section:bksf}, the Hubbard model of Eqn~\eqref{eq:hubbard} becomes}
 \begin{equation}
     \label{eq:hubbard_dk}
-    H = \frac{it}{2}\sum_{\langle i,j\rangle,\sigma} \left(A_{ij,\sigma}B_{j,\sigma} + B_{i,\sigma}A_{ij,\sigma}\right) + \frac{U}{4}\sum_i \left(1 - B_{i,\uparrow}\right)\left(1 - B_{i,\downarrow}\right).
+    H = \frac{it}{2}\sum_{\langle i,j\rangle,\sigma} \left(E_{ij,\sigma}V_{j,\sigma} + V_{i,\sigma}E_{ij,\sigma}\right) + \frac{U}{4}\sum_i \left(1 - V_{i,\uparrow}\right)\left(1 - V_{i,\downarrow}\right).
 \end{equation}
 \aitext{Each site $i$ hosts two qubits, $(i,\uparrow)$ and $(i,\downarrow)$, and we write $P_{i\sigma}$ for a Pauli operator acting on qubit $(i,\sigma)$.}
 \aitext{Qubit $(i,\uparrow)$ is the corresponding qubit on the horizontal edge directly above site $i$ in Figure~\ref{fig:pepo_hubbard_compact}, and qubit $(i,\downarrow)$ is the qubit on the edge to its spin-down vertex.}
@@ -505,10 +505,10 @@ Our mapping framework allows us to easily extend any construction to incorporate
 \aitext{After a single-qubit basis change on the spin-up and face qubits, the Pauli strings obtained by pulling these operators through the PEPO take the following form for every edge oriented from $i$ to $j$:}
 \begin{align}
     \label{eq:compact_hubbard_dk}
-    \tilde B_{i,\uparrow} &= Z_{i\uparrow}Z_{i\downarrow}, & \tilde A_{ij,\uparrow} &= X_{i\uparrow}Y_{j\uparrow}P_{f(i,j)}, \\
-    \tilde B_{i,\downarrow} &= Z_{i\downarrow}, & \tilde A_{ij,\downarrow} &= Y_{i\uparrow}X_{j\uparrow}P_{f(i,j)}\,Y_{i\downarrow}Y_{j\downarrow}, \nonumber
+    \tilde V_{i,\uparrow} &= Z_{i\uparrow}Z_{i\downarrow}, & \tilde E_{ij,\uparrow} &= X_{i\uparrow}Y_{j\uparrow}P_{f(i,j)}, \\
+    \tilde V_{i,\downarrow} &= Z_{i\downarrow}, & \tilde E_{ij,\downarrow} &= Y_{i\uparrow}X_{j\uparrow}P_{f(i,j)}\,Y_{i\downarrow}Y_{j\downarrow}, \nonumber
 \end{align}
-\aitext{where $P_{f(i,j)} = X_{f(i,j)}$ for vertical edges, $P_{f(i,j)} = Y_{f(i,j)}$ for horizontal edges, and $\tilde A_{ji,\sigma} = -\tilde A_{ij,\sigma}$.}
+\aitext{where $P_{f(i,j)} = X_{f(i,j)}$ for vertical edges, $P_{f(i,j)} = Y_{f(i,j)}$ for horizontal edges, and $\tilde E_{ji,\sigma} = -\tilde E_{ij,\sigma}$.}
 \aitext{The basis change is $X \to Z$, $Y \to X$, $Z \to Y$ on the face qubits and on the spin-up qubits of alternate rows, and $X \to Z$, $Z \to X$ on the spin-up qubits of the remaining rows, while the spin-down qubits are unchanged.}
 % TODO: the derivation tracks Pauli operators but not phases, so Eqn (compact_hubbard_dk) holds up to signs. Check in particular the sign of upward edges, which Derby-Klassen include so that cycles around odd faces equal +1.
 \aitext{Hence, the spin-up fermions are encoded exactly as in the Derby-Klassen mapping, except that each spin-up vertex operator carries an additional $Z$ on the spin-down qubit of its site.}
@@ -521,7 +521,7 @@ Our mapping framework allows us to easily extend any construction to incorporate
 \aitext{We verified Eqn~\eqref{eq:compact_hubbard_dk} on every edge of a $6 \times 6$ torus, and checked that every pair of mapped Hubbard terms commutes or anticommutes exactly as the corresponding fermionic operators do.}
 
 \aitext{Substituting Eqn~\eqref{eq:compact_hubbard_dk} into Eqn~\eqref{eq:hubbard_dk}, the on-site interaction becomes $\frac{U}{4}\left(1 - Z_{i\uparrow}Z_{i\downarrow} - Z_{i\downarrow} + Z_{i\uparrow}\right)$, which has Pauli weight at most 2.}
-\aitext{Both Pauli strings in a spin-up hopping term $\tilde A_{ij,\uparrow}\tilde B_{j,\uparrow} + \tilde B_{i,\uparrow}\tilde A_{ij,\uparrow}$ have Pauli weight 4, and both Pauli strings in a spin-down hopping term have Pauli weight 5.}
+\aitext{Both Pauli strings in a spin-up hopping term $\tilde E_{ij,\uparrow}\tilde V_{j,\uparrow} + \tilde V_{i,\uparrow}\tilde E_{ij,\uparrow}$ have Pauli weight 4, and both Pauli strings in a spin-down hopping term have Pauli weight 5.}
 \aitext{Therefore, every nearest-neighbour term of the Hubbard model has Pauli weight at most 5.}
 \aitext{This is a modest increase on two independent copies of the Derby-Klassen mapping (one for each spin species), which have Pauli weight at most 3 but require 1.5 qubits per fermion.} 
 \aitext{Two independent copies are a valid encoding of the Hubbard model, as every term is even in each spin species, but they treat the two species as distinguishable and so cannot represent operators which change the spin of a fermion (e.g. $c^{\dagger}_{i\uparrow}c_{i\downarrow}$, which appears in the $SU(2)$ generators $\invbreve S_x$ and $\invbreve S_y$).}
