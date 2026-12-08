@@ -295,19 +295,15 @@ This choice ensures that the qubit vertex and edge operators satisfy the expecte
 
 \section{\aitext{Tensor networks}}
 \label{section:tensor_networks}
-\aitext{In Chapter~\ref{section:local_jw_torus} we construct fermion-to-qubit mappings as tensor networks, so we briefly review the notation here (see \cite{bridgeman_hand-waving_2017,Cirac_2021} for detailed introductions).}
-\aitext{A tensor is a multi-dimensional array of numbers, which we draw as a shape with one leg for each index.}
-\aitext{Connecting the legs of two tensors denotes a contraction (i.e. a sum over the shared index).}
-\aitext{A tensor network is a collection of tensors contracted in this way.}
-\aitext{For a fixed bond dimension, it can represent a state or operator on many sites using a number of parameters which only grows linearly with the number of sites.}
+In this section we provide a brief background on tensor networks necessary to follow the tensor network fermion-to-qubit mapping construction technique presented in Chapter~\ref{section:local_jw_torus}. A tensor is a multi-dimensional array diagramatically represented by a shape with multiple legs, with each leg corresponding to an index of the tensor. Tensors are contracted together by summing over a shared index, which is diagrammatically represented by joining the corresponding legs. By connecting tensors together in this fashion we obtain a tensor network that can be used to represent a state or operator on the remaining open legs. This is a very powerful tool as it enables us to compress high dimensional states or operators into many smaller constituent tensors. By performing operations at the level of individual tensors we are able to operate upon this high dimensional space without having to perform high dimensional matrix multiplication or explictly store the full state or operator. For a detailed review of modern tensor networks we refer the reader to \cite{}.
 
-\aitext{A matrix product operator (MPO) represents an operator on a ring of $M$ sites as}
+One common tensor network operator construction that we will use repeatedly in Chapter~\ref{section:local_jw_torus} is the matrix product operator (MPO) shown diagramatically in Fig.~\ref{fig:mpo} and symbolically below:
 \begin{equation}
     \label{eq:mpo}
     O(B) = \sum_{\{i_k\},\{j_k\}} \text{Tr}\left(B A^{i_0j_0} A^{i_1j_1}\cdots A^{i_{M-1}j_{M-1}}\right) \ket{i_0 i_1 \ldots i_{M-1}}\bra{j_0 j_1 \ldots j_{M-1}},
 \end{equation}
-\aitext{where each $A^{ij}$ is a $D \times D$ matrix acting on the virtual space, $D$ is the bond dimension, and the $D\times D$ matrix $B$ sets the boundary condition (Figure~\ref{fig:mpo}).}
-\aitext{A projected entangled pair operator (PEPO) generalises an MPO to an arbitrary graph, with a tensor on each vertex and the virtual legs contracted along the edges \cite{Cirac_2021}.}
+\aitext{where $A^{ij}$ is a $D\times D$ matrix for each pair of physical indices $i,j$, $D$ is the dimension of the virtual legs (the bond dimension), and $B$ is a $D\times D$ matrix which fixes how the ring is closed.} This allows us to represent an operator on the full $D^M \times D^M$ space with only two $D\times D$ matrices.
+\aitext{We can extend this construction to an arbitrary graph by placing a tensor at each vertex and contracting virtual legs along each edge, giving a projected entangled pair operator (PEPO) \cite{}}, with an MPO corresponding to the PEPO constructed on a cycle graph.
 
 \begin{figure}[htbp]
     \centering
@@ -326,43 +322,36 @@ This choice ensures that the qubit vertex and edge operators satisfy the expecte
         \draw (A4.east) -- ++(0.4,0) |- (B.east);
         \draw (A0.west) -- ++(-0.4,0) |- (B.west);
     \end{tikzpicture}
-    \caption{\label{fig:mpo}\aitext{A matrix product operator on a ring of $M$ sites (Eqn~\eqref{eq:mpo}).} \aitext{Each tensor $A$ has an upper and a lower physical leg ($i_k$ and $j_k$), and the virtual legs are contracted around the ring through the boundary matrix $B$.}}
+    \caption{\label{fig:mpo}\aitext{The tensor network representation of an MPO on a ring of $M$ sites (Eqn~\eqref{eq:mpo}).} \aitext{Each tensor $A$ has two physical legs labelled by $i_k$ and $j_k$, whilst its virtual legs connect it to the neighbouring tensors, with $B$ specifying the boundary condition.}}
 \end{figure}
 
-\aitext{The main tool we use is the symmetries of the individual tensors.}
-\aitext{Suppose that applying an operator $U$ to the physical leg of a tensor is equivalent to applying $V$ and $V^{-1}$ to its virtual legs:}
+When dealing with tensor networks (especially with PEPOs) we often want to avoid contracting the whole network and hence it is useful to consider the symmetries of the individual tensors. These symmetries allow us to ``push'' operators through the tensors. For example, \aitext{suppose applying $U$ to the output leg of each tensor is equivalent to applying an invertible operator $V$ and its inverse to the two virtual legs:}
 \begin{equation}
     \label{eq:mpo_symmetry}
     \sum_{i'} U_{ii'}A^{i'j} = VA^{ij}V^{-1}.
 \end{equation}
-\aitext{If we apply $U$ to every site of the MPO, then the $V^{-1}$ of each tensor cancels the $V$ of its neighbour, and only the boundary is changed:}
+\aitext{Applying $U$ to every site then gives a $V^{-1}$ next to a $V$ on each contracted leg, so these cancel and we are left with:}
 \begin{equation}
     \label{eq:mpo_pull_through}
     U^{\otimes M} O(B) = O(V^{-1}BV).
 \end{equation}
-\aitext{Hence, the symmetry can be pulled through the bulk of the network and absorbed into the boundary condition.}
-\aitext{In particular, for a $\mathbb{Z}_2$ symmetry, if $B$ commutes with $V$ then the output of $O(B)$ lies in the $+1$ charge sector of $U^{\otimes M}$, and if $B$ anti-commutes with $V$ it lies in the $-1$ charge sector.}
-\aitext{Therefore, the boundary condition of an MPO determines which charge sector it maps onto.}
-\aitext{The same argument applies to symmetries which act on only some of the legs of a tensor, and this is how operators are moved from one side of the PEPO to the other in Chapter~\ref{section:local_jw_torus}.}
+\aitext{Hence, applying the symmetry throughout the MPO has the same effect as replacing the boundary matrix $B$ by $V^{-1}BV$.}
+\aitext{In particular, for a $\mathbb{Z}_2$ symmetry, choosing $B$ to commute with $V$ ensures that every output state has charge $+1$ under $U^{\otimes M}$, whereas choosing them to anti-commute gives charge $-1$.}
+\aitext{Therefore, by choosing the boundary condition we can restrict the output of the MPO to either charge sector.} In Chapter~\ref{section:local_jw_torus},we use this logic to explore the interplay of charge sectors with boundary conditions and to push fermionic operators through our PEPO fermion-to-qubit mapping construction to evaluate their corresponding qubit representations.
 
 \subsection{\aitext{Graded tensor networks}}
 \label{section:graded_tn}
-\aitext{To represent fermions with tensor networks we must account for the anti-commutation of fermions which live on different tensors.}
-\aitext{Graded tensor networks do this by assigning a parity to every basis state of every leg, and keeping track of the signs produced when odd degrees of freedom are reordered \cite{Bultinck_2017,bultinck_fermionic_2018,Cirac_2021}.}
-Curved brackets will be used to denote fermionic degrees of freedom, while the usual bra-ket notation will be used for the qubit degrees of freedom. We can consider curved brackets to be defined in terms of creation operators acting on the vacuum with $|1) = c^{\dagger}|\Omega), |0) = |\Omega)$ and hence:
+To construct a fermion-to-qubit mapping PEPO we must have fermionic degrees of freedom in our tensors. We represent these fermionic degrees of freedom with curved brackets while the usual bra-ket notation will be used for the qubit degrees of freedom. We can consider curved brackets to be defined in terms of creation operators acting on the vacuum with $|1) = c^{\dagger}|\Omega), |0) = |\Omega)$ and hence:
 \begin{equation}
-    |a)|b) = (-1)^{ab}|b)|a),\quad \text{Tr}( |a) (b|) = \delta_{ab}(-1)^{a}.
+    |a)_A|b)_B = (-1)^{ab}|b)_B|a)_A,\quad \text{Tr}( |a) (b|) = \delta_{ab}(-1)^{a}.
 \end{equation}
-\aitext{In particular, two odd states pick up a minus sign when they are swapped, exactly as two creation operators do (Eqn~\eqref{eq:CAR}).}
-\aitext{A tensor is even if all of its non-zero components have even total parity.}
-\aitext{Even tensors commute with every other tensor, so a network built only from even tensors does not depend on the order in which we write its tensors.}
-\aitext{Hence, such a network is specified uniquely by its diagram, as long as we fix an arrow on every contracted leg and an ordering of the legs of every tensor.}
-\aitext{Odd tensors can still be included, but moving them through the network produces additional signs which must be tracked carefully.}
+This defines a graded tensor product structure whereby the ordering is important, and changing the order you write the tensor product can introduce sign changes. When we construct graded tensor networks using fermionic degrees of freedom they inherit this structure and hence each tensor has an internal ordering of its legs.
 
-\aitext{Throughout this part we refer to the fermionic $\invbreve X$ and $\invbreve Z$ operators which we define as:}
+We define an even tensor to be one which always has an even total number of fermions across its fermionic legs, and hence we can exchange the ordering of two even tensors without introducing any sign changes. Therefore, as long as we never have more than one odd tensor we are only required to keep track of the ordering of fermionic legs within each tensor rather than across all of the tensors.
+
+\aitext{Throughout this part we use the following fermionic operators $\invbreve X$ and $\invbreve Z$:}
 \begin{equation}
     \label{eq:fermionic_XZ}
-   \invbreve{X} = \sum_a |a+1) (a|, \quad \invbreve{Z} = \sum_a (-1)^a |a) (a|.
+   \invbreve{X} = \sum_a |a\oplus 1) (a|, \quad \invbreve{Z} = \sum_a (-1)^a |a) (a|.
 \end{equation}
-\aitext{For a single fermionic mode these are the Majorana operator $\invbreve X = c + c^\dagger$ and the local parity $\invbreve Z = 1 - 2c^\dagger c$ (Section~\ref{section:majoranas}).}
-\aitext{As such, $\invbreve X$ is odd and changes the parity of a state, whereas $\invbreve Z$ is even.}
+\aitext{These correspond to the Majorana operator $\invbreve X=c+c^\dagger$ and the local parity operator $\invbreve Z=1-2c^\dagger c$.}
