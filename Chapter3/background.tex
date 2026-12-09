@@ -145,80 +145,59 @@ All existing approaches to boosting QPE require the ancilla register to begin in
 
 \section{\aitext{Block encodings and QSVT}}
 \label{section:qsvt_background}
-\aitext{The Quantum Singular Value Transformation (QSVT) \cite{Gilyen:2018khw} applies polynomial transformations to matrices which are encoded inside a unitary.}
-\aitext{It underpins the state preparation technique of Chapter~\ref{section:piecewise_qsvt_main}, and so in this section we review block encodings, explain how QSVT works starting from the simple example of quantum signal processing, and then describe how QSVT is used to prepare states and how we measure the cost of these circuits.}
+In Chapter~\ref{section:piecewise_qsvt_main} we introduce a new piecewise QSVT state preparation technique and apply it to preparing window states. In this section, we provide the necessary background on QSVT state prepration, QSVT and block encodings.
 
-\paragraph*{\aitext{Block encodings.}}
-\aitext{A unitary $U$ acting on $a$ flag qubits and an $n$-qubit register is a block encoding of an $n$-qubit matrix $A$ if}
+\subsection{Block encodings}
+
+Quantum comptuers can only implement unitary gates, and hence if we want to implement a non-unitary transformation we must embed the non-unitary matrix within a larger unitary. Block encodings are one methodology for performing this embedding. In a block encoding we add $a$ ancilla flag qubits initialised to $\ket{0}^{\otimes a}$ to the system we intend to perform the non-unitary operation $A$ on. We then perform a unitary $U$ such that the top-left block is given by $A$.
 \begin{equation}
     \label{eq:block_encoding}
     \left(\bra{0}^{\otimes a}\otimes I\right) U \left(\ket{0}^{\otimes a}\otimes I\right) = A, \qquad \text{i.e.} \qquad U = \begin{pmatrix} A & \cdot \\ \cdot & \cdot \end{pmatrix}.
 \end{equation}
-\aitext{In other words, $A$ occupies the top-left block of $U$, which corresponds to the flag qubits mapping from $\ket{0}^{\otimes a}$ to $\ket{0}^{\otimes a}$, and the remaining blocks contain junk that we do not control.}
-\aitext{As $U$ is unitary we must have $\|A\| \leq 1$, and so a general matrix must first be rescaled by a normalisation factor $\alpha \geq \|A\|$ before it can be block encoded.}
-\aitext{Applying the block encoding to a state gives}
+\aitext{As $U$ is unitary we require $\|A\| \leq 1$, so a general matrix must first be rescaled by a normalisation factor.} After applying $U$ we have:
 \begin{equation}
     \label{eq:block_encoding_action}
     U\ket{0}^{\otimes a}\ket{\psi} = \ket{0}^{\otimes a} A\ket{\psi} + \ket{\text{junk}},
 \end{equation}
-\aitext{where every term of $\ket{\text{junk}}$ has the flag qubits in a state orthogonal to $\ket{0}^{\otimes a}$.}
-\aitext{Hence, measuring the flag qubits in $\ket{0}^{\otimes a}$ applies $A$ to $\ket{\psi}$, with success probability $\|A\ket{\psi}\|^2$.}
+\aitext{where the flag qubits of $\ket{\text{junk}}$ are orthogonal to $\ket{0}^{\otimes a}$.} Therefore, if we measure the flag qubits to be all $0$ we have successfully applied the operator $A$ to $\ket{\psi}$. This occurs with success probability $\|A\ket{\psi}\|^2$.
 
-\paragraph*{\aitext{Quantum signal processing.}}
-\aitext{QSVT is most easily understood by starting from its single-qubit special case, quantum signal processing (QSP) \cite{Martyn:2021eaf}.} % TODO: cite Low and Chuang (2017) for the original QSP, not yet in references.bib
-\aitext{Consider a single-qubit signal operator which encodes a number $a \in [-1, 1]$ in its top-left entry, together with a single-qubit phase rotation:}
+\subsection{Quantum Singular Value Transformation}
+The Quantum Singular Value Transformation (QSVT) implements polynomial transformations of block encodings. This has been demonstrated to allow for the unification of numerous quantum algorithms \cite{} under one methodology. To understand the principles underlying QSVT it is easiest to first work through the single-qubit special case, quantum signal processing (QSP) \cite{}.
+
+\aitext{QSP interleaves $d$ applications of a signal operator $U(a)$, which block encodes a number $a \in [-1, 1]$, with $d+1$ phase rotations $S(\phi)$:}
 \begin{equation}
     \label{eq:qsp_operators}
-    U(a) = \begin{pmatrix} a & \sqrt{1-a^2} \\ \sqrt{1-a^2} & -a \end{pmatrix}, \qquad S(\phi) = \begin{pmatrix} e^{i\phi} & 0 \\ 0 & e^{-i\phi} \end{pmatrix} = e^{i\phi Z}.
+    U(a) = \begin{pmatrix} a & \sqrt{1-a^2} \\ \sqrt{1-a^2} & -a \end{pmatrix}, \qquad S(\phi) = e^{i\phi Z},
 \end{equation}
-\aitext{QSP interleaves $d$ applications of the signal operator with $d+1$ phase rotations:}
 \begin{equation}
     \label{eq:qsp_sequence}
     U_\Phi(a) = S(\phi_0) \prod_{k=1}^{d} U(a)\, S(\phi_k) = \begin{pmatrix} P(a) & \cdot \\ \cdot & \cdot \end{pmatrix}.
 \end{equation}
-\aitext{Each $U(a)$ contributes a factor of either $a$ or $\sqrt{1-a^2}$ to every term of the top-left entry.}
-\aitext{A term only contributes to the top-left entry if it leaves and returns to the first basis state, so the factors of $\sqrt{1-a^2}$ always come in pairs and combine into $1-a^2$.}
-\aitext{Hence, $P(a)$ is a polynomial of degree at most $d$ with parity $d \bmod 2$, and as $U_\Phi(a)$ is unitary we must have $|P(a)| \leq 1$.}
-
-\aitext{The phases control which polynomial is produced.}
-\aitext{For example, with $d = 2$ we find}
+where $P(a)$ is a polynomial of degree at most $d$ with parity $d \mod 2$, and $|P(a)| \leq 1$ as $U_\Phi(a)$ is unitary. The phases $\Phi$ control which polynomial is implemented. \aitext{For example, with $d = 2$ we find}
 \begin{equation}
     \label{eq:qsp_example}
     P(a) = e^{i(\phi_0 + \phi_2)}\left(e^{i\phi_1}a^2 + e^{-i\phi_1}(1-a^2)\right).
 \end{equation}
-\aitext{Choosing $\phi_1 = 0$ gives the constant $P(a) = e^{i(\phi_0 + \phi_2)}$, whereas choosing $\phi_0 = \phi_2 = -\frac{\pi}{4}$ and $\phi_1 = \frac{\pi}{2}$ gives the Chebyshev polynomial $P(a) = 2a^2 - 1 = T_2(a)$.}
-\aitext{Remarkably, the converse also holds: for any real polynomial $p$ of degree $d$ with parity $d \bmod 2$ and $|p(a)| \leq 1$ on $[-1, 1]$, there exist phases such that $\text{Re}\,P(a) = p(a)$ \cite{Gilyen:2018khw}.}
-\aitext{Luckily, the real part is simple to extract.}
-\aitext{As $U(a)$ is real, negating every phase gives the complex conjugate $U_{-\Phi}(a) = U_\Phi(a)^*$, and so the average $\frac{1}{2}\left(U_\Phi(a) + U_{-\Phi}(a)\right)$ has $p(a)$ as its top-left entry.}
+Remarkably, for any polynomial $p$ of parity $d \mod 2$, $|p(a)| \leq 1$ on $[-1, 1]$ and $|p(\pm 1)|=1$, there exist a choice of phases $\Phi$ such that $\operatorname{Re}\,P(a) = p(a)$ \cite{Gilyen:2018khw}.
 
-\paragraph*{\aitext{From QSP to QSVT.}}
-\aitext{QSVT performs QSP on every eigenvalue of a block encoded matrix simultaneously.}
-\aitext{Consider a block encoding $U$ of a Hermitian matrix $A$ which is itself Hermitian ($U = U^\dagger$), as is the case for the block encodings of Chapter~\ref{section:piecewise_qsvt_main}.}
-\aitext{For each eigenvector $A\ket{\lambda} = \lambda\ket{\lambda}$ with $|\lambda| < 1$, Eqn~\eqref{eq:block_encoding_action} gives}
+QSVT generalises QSP to block-encoded matrices by treating the flag qubits as a single qubit space with $\ket{0}^{\otimes a}$ as $\ket{0}$ and everything else as $\ket{1}$. This means the polynomial transformation is applied to the block encoded matrix $A$ rather than a simple scalar value. The action of the polynomial on the non-unitary transformation $A$ is to apply the polynomial to every singular value.
+\aitext{For simplicity, we consider a Hermitian block encoding ($U = U^\dagger$) of a Hermitian matrix $A = \sum_\lambda \lambda\ket{\lambda}\bra{\lambda}$, as is the case in Chapter~\ref{section:piecewise_qsvt_main}, so that we can work with the eigenvalues of $A$ rather than its singular values.}
+\aitext{QSVT then produces a unitary $U_\Phi$ whose top-left block applies the polynomial $P$ to every eigenvalue of $A$:}
 \begin{equation}
-    \label{eq:qubitization}
-    U\ket{0}^{\otimes a}\ket{\lambda} = \lambda\ket{0}^{\otimes a}\ket{\lambda} + \sqrt{1-\lambda^2}\ket{\perp_\lambda},
+    \label{eq:qsvt_block}
+    \left(\bra{0}^{\otimes a}\otimes I\right) U_\Phi \left(\ket{0}^{\otimes a}\otimes I\right) = P(A) = \sum_\lambda P(\lambda)\ket{\lambda}\bra{\lambda}.
 \end{equation}
-\aitext{where $\ket{\perp_\lambda}$ is a normalised state whose flag qubits are orthogonal to $\ket{0}^{\otimes a}$.}
-\aitext{As $U^2 = I$, applying $U$ to $\ket{\perp_\lambda}$ returns it to the span of these two states.}
-\aitext{Therefore, in the basis $\{\ket{0}^{\otimes a}\ket{\lambda}, \ket{\perp_\lambda}\}$ the block encoding acts exactly as the QSP signal operator $U(\lambda)$ of Eqn~\eqref{eq:qsp_operators}.}
-\aitext{Further, the reflection $2\Pi - I$ about the top-left block, where $\Pi = \ket{0}\bra{0}^{\otimes a}\otimes I$, has eigenvalue $+1$ on $\ket{0}^{\otimes a}\ket{\lambda}$ and $-1$ on $\ket{\perp_\lambda}$.}
-\aitext{Hence, the projector-controlled phase rotation $e^{i\phi(2\Pi - I)}$ acts on this subspace exactly as $S(\phi)$.}
-\aitext{As such, the Hilbert space splits into two-dimensional subspaces, one for each eigenvalue of $A$, and within each of them the circuit is simply a QSP sequence with signal $\lambda$ (this is the idea of qubitization \cite{Low2019hamiltonian}).}
-\aitext{Replacing $U(a)$ by $U$ and $S(\phi)$ by $e^{i\phi(2\Pi - I)}$ in Eqn~\eqref{eq:qsp_sequence} therefore gives}
+\aitext{To construct $U_\Phi$, we replace each part of the QSP sequence (Eqn~\eqref{eq:qsp_sequence}) with its block encoded analogue.}
+\aitext{The signal operator $U(a)$ is replaced by the block encoding $U$, and the phase rotation $S(\phi)$ is replaced by $e^{i\phi(2\Pi - I)}$, where $\Pi = \ket{0}\bra{0}^{\otimes a}\otimes I$, which is simply $S(\phi)$ when the flag qubits are treated as a single qubit.}
+\aitext{This phase rotation is implemented on one additional QSVT ancilla by marking the top-left block with a multi-controlled NOT, applying $R_z(2\phi)$ and unmarking (Fig.~\ref{fig:qsvt_circuit}).}
+\aitext{Putting these together, the QSVT sequence is}
 \begin{equation}
     \label{eq:qsvt_sequence}
-    e^{i\phi_0(2\Pi - I)} \prod_{k=1}^{d} U e^{i\phi_k(2\Pi - I)} = \begin{pmatrix} P(A) & \cdot \\ \cdot & \cdot \end{pmatrix}, \qquad P(A) = \sum_\lambda P(\lambda)\ket{\lambda}\bra{\lambda}.
+    U_\Phi = e^{i\phi_0(2\Pi - I)} \prod_{k=1}^{d} U\, e^{i\phi_k(2\Pi - I)},
 \end{equation}
-\aitext{For a general (non-Hermitian) block encoding, the same argument applies to the singular values of $A$ by alternating $U$ and $U^\dagger$ \cite{Gilyen:2018khw}, which gives QSVT its name.}
-\aitext{For the diagonal block encodings of Chapter~\ref{section:piecewise_qsvt_main} the eigenvectors are simply the computational basis states $\ket{x}$, so each $\ket{x}$ undergoes its own QSP sequence with signal $a_x$.}
-
-\aitext{The circuit implementing QSVT is shown in Fig.~\ref{fig:qsvt_circuit}.}
-\aitext{The phase rotation $e^{i\phi(2\Pi - I)}$ uses one additional QSVT ancilla.}
-\aitext{A multi-controlled NOT, controlled on all of the flag qubits being $\ket{0}$, marks the top-left block on the QSVT ancilla.}
-\aitext{The rotation $R_z(2\phi) = e^{-i\phi Z}$ then applies a phase of $e^{i\phi}$ to marked states and $e^{-i\phi}$ to unmarked states, and a second multi-controlled NOT removes the mark.}
-\aitext{If the QSVT ancilla instead begins in $\ket{1}$, the marks are inverted and every phase is negated.}
-\aitext{Hence, beginning and ending with a Hadamard gate on the QSVT ancilla implements the average $\frac{1}{2}(U_\Phi + U_{-\Phi})$, which extracts the real part $p(A)$ in the block where the flag qubits and the QSVT ancilla are all in $\ket{0}$.}
+\aitext{which performs an independent QSP sequence with signal $\lambda$ on every eigenvalue simultaneously, and hence gives Eqn~\eqref{eq:qsvt_block}.}
+\aitext{For a general block encoding, QSVT instead alternates between $U$ and $U^\dagger$ and applies $P$ to the singular values of $A$, which gives QSVT its name \cite{Gilyen:2018khw}.}
+\aitext{Finally, starting the QSVT ancilla in $\ket{1}$ instead negates every phase, so Hadamard gates at the start and end of the circuit average $U_\Phi$ and $U_{-\Phi}$, and hence extract $p(A) = \operatorname{Re}\,P(A)$.}
 
 \begin{figure}[htbp]
     \centering
@@ -231,66 +210,53 @@ All existing approaches to boosting QPE require the ancilla register to begin in
             slash r;
             h q;
             cnot q ~ f;
+            box {$R_z(2\phi_3)$} q;
+            cnot q ~ f;
+            box {$U$} (f, r);
+            cnot q ~ f;
             box {$R_z(2\phi_2)$} q;
             cnot q ~ f;
             box {$U$} (f, r);
             cnot q ~ f;
             box {$R_z(2\phi_1)$} q;
             cnot q ~ f;
-            box {$U^\dagger$} (f, r);
+            box {$U$} (f, r);
             cnot q ~ f;
             box {$R_z(2\phi_0)$} q;
             cnot q ~ f;
             h q;
         \end{yquant}
     \end{tikzpicture}
-    \caption{\aitext{QSVT circuit with $d = 2$ queries to the block encoding $U$, implementing Eqn~\eqref{eq:qsvt_sequence} on the flag qubits (middle) and the register (bottom).} \aitext{Each phase rotation $e^{i\phi_k(2\Pi - I)}$ is implemented on the QSVT ancilla (top) by marking the top-left block with a multi-controlled NOT (open circles denote control on $\ket{0}$), rotating and unmarking.} \aitext{The Hadamard gates on the QSVT ancilla average the sequences with phases $\Phi$ and $-\Phi$, giving a block encoding of $p(A) = \text{Re}\,P(A)$ when the flag qubits and the QSVT ancilla are all found in $\ket{0}$.}}
+    \caption{\aitext{QSVT circuit with $d = 3$ queries to the Hermitian block encoding $U$, implementing Eqn~\eqref{eq:qsvt_sequence} on the flag qubits (middle) and the register (bottom).} \aitext{Each phase rotation $e^{i\phi_k(2\Pi - I)}$ is implemented on the QSVT ancilla (top) by marking the top-left block with a multi-controlled NOT (open circles denote control on $\ket{0}$), rotating and unmarking.} \aitext{The Hadamard gates on the QSVT ancilla average the sequences with phases $\Phi$ and $-\Phi$, giving a block encoding of $p(A) = \text{Re}\,P(A)$ when the flag qubits and the QSVT ancilla are all found in $\ket{0}$.}}
     \label{fig:qsvt_circuit}
 \end{figure}
 
 \aitext{We summarise these results in the following theorem.}
 \begin{theorem}[\aitext{QSVT \cite{Gilyen:2018khw}}]
     \label{theorem:qsvt}
-    \aitext{Let $U$ be a block encoding of a Hermitian matrix $A$, and let $p$ be a real polynomial of degree $d$ such that:}
+    \aitext{Let $U = U^\dagger$ be a block encoding of a Hermitian matrix $A$, and let $p$ be a real polynomial of degree $d$ such that:}
     \begin{enumerate}[label=(\roman*)]
         \item \aitext{$p$ has parity $d \bmod 2$ (i.e. it is even or odd), and}
         \item \aitext{$|p(x)| \leq 1$ for all $x \in [-1, 1]$.}
     \end{enumerate}
-    \aitext{Then there exist phase factors $\Phi \in \mathbb{R}^{d+1}$ such that a circuit using $d$ queries to $U$ and $U^\dagger$, $d+1$ phase rotations and one additional qubit is a block encoding of $p(A)$.}
+    \aitext{Then there exist phase factors $\Phi \in \mathbb{R}^{d+1}$ such that a circuit using $d$ queries to $U$, $d+1$ phase rotations and one additional qubit is a block encoding of $p(A)$.}
 \end{theorem}
-\aitext{Both conditions are inherited directly from QSP: condition (ii) is necessary because $p(A)$ must itself fit inside a unitary, and condition (i) reflects the pairing of the $\sqrt{1-a^2}$ factors.}
-\aitext{The parity restriction can be lifted using a generalised QSVT circuit \cite{sunderhauf2023generalizedquantumsingularvalue}, which we utilise in Section~\ref{section:circuit}.}
-\aitext{It is important to note that the cost of QSVT is dominated by the queries to the block encoding, and so the degree of the polynomial directly sets the cost of the transformation.}
-\aitext{Therefore, a function which is only well approximated by a polynomial of very high degree is expensive to apply.}
+\aitext{The parity restriction can be lifted using generalised QSVT \cite{sunderhauf2023generalizedquantumsingularvalue}, which we utilise in Section~\ref{section:circuit}.}
+\aitext{It is important to note that the cost of QSVT is dominated by the $d$ queries to the block encoding, so a function which is only well approximated by a high degree polynomial is expensive to apply.}
 
 \paragraph*{\aitext{State preparation with QSVT.}}
 \aitext{McArdle et al. \cite{mcardleQuantumStatePreparation2022} utilise QSVT to prepare states with amplitudes $f(x)$ without any coherent arithmetic.}
-\aitext{First, they block encode a diagonal matrix $A = \sum_x a_x \ket{x}\bra{x}$ whose entries $a_x \in [-1, 1]$ are simple to compute from $x$.}
-\aitext{QSVT then produces a block encoding of $p(A) = \sum_x p(a_x)\ket{x}\bra{x}$, where $p$ is a polynomial approximation chosen such that $p(a_x) \approx f(x)$.}
-\aitext{Applying this block encoding to the uniform superposition gives}
+\aitext{They block encode a diagonal matrix $A = \sum_x a_x \ket{x}\bra{x}$ with entries $a_x \in [-1, 1]$ that are simple to compute, use QSVT to apply a polynomial satisfying $p(a_x) \approx f(x)$, and apply the result to the uniform superposition:}
 \begin{equation}
     \label{eq:qsvt_state_prep}
-    \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} p(a_x)\ket{0}^{\otimes a}\ket{x} + \ket{\text{junk}},
+    \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} p(a_x)\ket{0}^{\otimes a}\ket{x} + \ket{\text{junk}}.
 \end{equation}
-\aitext{and so the desired state is obtained whenever the flag qubits are found in $\ket{0}^{\otimes a}$, which occurs with probability $P_{\text{succ}} = \frac{1}{N}\sum_x |p(a_x)|^2$.}
+\aitext{Hence, the desired state is prepared whenever the flag qubits are found in $\ket{0}^{\otimes a}$, which occurs with probability $P_{\text{succ}} = \frac{1}{N}\sum_x |p(a_x)|^2$.}
+\aitext{Using amplitude amplification \cite{grover_fast_1996}, this requires $O(1/\sqrt{P_{\text{succ}}})$ rounds, so the total cost is the degree of $p$ multiplied by $O(1/\sqrt{P_{\text{succ}}})$.} % TODO: cite Brassard, Hoyer, Mosca and Tapp (2002), not yet in references.bib
+\aitext{Therefore, we always rescale $p$ to be as large as possible whilst still satisfying $|p(x)| \leq 1$ (Section~\ref{section:state_prep}).}
+\aitext{This technique performs well for smooth functions, however, it falls down for functions with kinks or discontinuities, which require polynomials of very high degree.}
+\aitext{This is the problem we navigate around with piecewise QSVT in Chapter~\ref{section:piecewise_qsvt_main}.}
 
-\aitext{Rather than repeating the circuit until it succeeds, we use amplitude amplification \cite{grover_fast_1996}.} % TODO: cite Brassard, Hoyer, Mosca and Tapp (2002), not yet in references.bib
-\aitext{If a unitary $V$ prepares $\sqrt{P_{\text{succ}}}\ket{0}^{\otimes a}\ket{\text{good}} + \ket{\text{junk}}$, then alternating $V$ and $V^\dagger$ with reflections about $\ket{0}^{\otimes a}$ and the initial state prepares $\ket{\text{good}}$ using $O(1/\sqrt{P_{\text{succ}}})$ applications of $V$.}
-\aitext{Hence, the total cost of QSVT state preparation is the degree of $p$ multiplied by $O(1/\sqrt{P_{\text{succ}}})$.}
-\aitext{As such, we always rescale $p$ to be as large as possible whilst still satisfying $|p(x)| \leq 1$, as this maximises $P_{\text{succ}}$ (Section~\ref{section:state_prep}).}
-\aitext{This technique performs well for smooth functions, which are well approximated by low degree polynomials.}
-\aitext{However, it falls down for functions with kinks or discontinuities, which require polynomials of very high degree, and this is the problem we navigate around with piecewise QSVT in Chapter~\ref{section:piecewise_qsvt_main}.}
-
-\paragraph*{\aitext{Cost model.}}
-\aitext{The algorithms in this part are intended for fault-tolerant quantum computers.}
-\aitext{In fault-tolerant architectures (e.g. the surface code), Clifford gates are relatively cheap, whereas non-Clifford gates such as $T$ and Toffoli gates require costly magic state distillation.} % TODO: cite a fault-tolerance cost reference (e.g. Litinski 2019 or Fowler et al. 2012), not yet in references.bib
-\aitext{Hence, we follow the standard practice of measuring the cost of a circuit by its number of Toffoli gates, together with the number of ancilla qubits it requires.}
-\aitext{Three standard techniques appear throughout Chapter~\ref{section:piecewise_qsvt_main}.}
-\begin{itemize}
-    \item \aitext{\textbf{Measurement-based uncomputation:} a Toffoli which computes the logical AND of two qubits into a fresh ancilla can be uncomputed using a measurement and Clifford corrections, without any further Toffoli gates \cite{gidneyHalvingCostQuantum2018}.} \aitext{Hence, we only count the Toffolis of each compute/uncompute pair once.}
-    \item \aitext{\textbf{Unary iteration:} applying a different operation for each of the $L$ values of a control register can be achieved with only $L-2$ compute/uncompute Toffoli pairs \cite{babbush2018encoding}.} \aitext{Variable unary iteration reduces this further when consecutive values share the same operation \cite{Sanders_2020}.}
-    \item \aitext{\textbf{Phase gradient rotations:} synthesising an arbitrary single-qubit rotation to precision $\epsilon$ from Clifford and $T$ gates requires $O(\log\frac{1}{\epsilon})$ $T$ gates \cite{Bocharov_2015}.} \aitext{Instead, if a phase gradient state has been prepared once, a rotation by a $b$-bit angle can be applied by adding the angle into the phase gradient register, which costs $b-1$ Toffolis \cite{gidneyHalvingCostQuantum2018}.} \aitext{As the angle is held in a quantum register, this also allows the angle to be loaded coherently (e.g. by unary iteration).}
-\end{itemize}
 
 \section{\aitext{Thermal state preparation}}
 \label{section:thermal_background}
