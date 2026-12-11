@@ -25,7 +25,7 @@ In this part we show that co-designing the window function alongside the quantum
 
 \chapter{\aitext{Background}}
 \label{chapter:windowed_qpe}
-In this chapter we review how Quantum Phase Estimation (QPE) works, where its ``fat tails'' come from and how window states are used to suppress them, providing the motivation for Chapters~\ref{section:piecewise_qsvt_main} and ~\ref{section:boostedphaseestimation}. We then introduce the necessary background on block encodings and QSVT that underpins the piecewise QSVT state preparation technique we present in Chapter~\ref{section:piecewise_qsvt_main}. Finally, we discuss the existing flawed Quantum Metropolis Sampling algorithm that we fix in Chapter~\ref{chapter:quantum_metropolis}, and give a brief overivew of other approaches to quantum thermal state preparation.
+In this chapter we review how Quantum Phase Estimation (QPE) works, where its ``fat tails'' come from and how window states are used to suppress them, providing the motivation for Chapters~\ref{section:piecewise_qsvt_main} and ~\ref{section:boostedphaseestimation}. We then introduce the necessary background on block encodings and QSVT that underpins the piecewise QSVT state preparation technique we present in Chapter~\ref{section:piecewise_qsvt_main}. Finally, we discuss the existing flawed Quantum Metropolis Sampling algorithm that we fix in Chapter~\ref{chapter:quantum_metropolis}.
 
 \section{\aitext{Quantum Phase Estimation}}
 \label{section:qpe_background}
@@ -180,22 +180,16 @@ where $P(a)$ is a polynomial of degree at most $d$ with parity $d \mod 2$, and $
 \end{equation}
 Remarkably, for any polynomial $p$ of parity $d \mod 2$, $|p(a)| \leq 1$ on $[-1, 1]$ and $|p(\pm 1)|=1$, there exist a choice of phases $\Phi$ such that $\operatorname{Re}\,P(a) = p(a)$ \cite{Gilyen:2018khw}.
 
-QSVT generalises QSP to block-encoded matrices by treating the flag qubits as a single qubit space with $\ket{0}^{\otimes a}$ as $\ket{0}$ and everything else as $\ket{1}$. This means the polynomial transformation is applied to the block encoded matrix $A$ rather than a simple scalar value. The action of the polynomial on the non-unitary transformation $A$ is to apply the polynomial to every singular value.
-\aitext{For simplicity, we consider a Hermitian block encoding ($U = U^\dagger$) of a Hermitian matrix $A = \sum_\lambda \lambda\ket{\lambda}\bra{\lambda}$, as is the case in Chapter~\ref{section:piecewise_qsvt_main}, so that we can work with the eigenvalues of $A$ rather than its singular values.}
-\aitext{QSVT then produces a unitary $U_\Phi$ whose top-left block applies the polynomial $P$ to every eigenvalue of $A$:}
+QSVT generalises QSP to block-encoded matrices by treating the flag qubits as a single qubit space with $\ket{0}^{\otimes a}$ as $\ket{0}$ and everything else as $\ket{1}$. This means the polynomial transformation is applied to the block encoded matrix $A$ rather than a simple scalar value. The action of the polynomial on the non-unitary transformation $A$ is to apply the polynomial to every singular value. For simplicity, we consider a Hermitian block encoding ($U = U^{\dagger}$) of a Hermitian matrix $A = \sum_\lambda \lambda\ket{\lambda}\bra{\lambda}$, as used in Chapter~\ref{section:piecewise_qsvt_main}, so the polynomial applies to the eigenvalues $\lambda$ of $A$. We substitute $U(a)$ in QSP with this block encoding $U$, and we substitute $S(\phi)$ with $\tilde S(\phi) = e^{i \phi ( 2 \Pi - \mathbb{I})}$ where $\Pi = \ket{0}\bra{0}^{\otimes a} \otimes \mathbb{I}$ is the projector onto the flag qubits being all $0$. We construct $\tilde S(\phi)$ by adding one additional ancilla flag qubit and acting on it with an $X$ gate controlled off all of the other flag qubits being in the $\ket{0}$ state, we then act with $e^{i \phi Z}$ and then we reapply the multi-controlled $X$ gate (Fig.~\ref{fig:qsvt_circuit}). Putting these together the QSVT circuit is given by:
+\begin{equation}
+    \label{eq:qsvt_sequence}
+    U_\Phi = \tilde S(\phi_0) \prod_{k=1}^{d} U\, \tilde S(\phi_k).
+\end{equation}
+This transforms the block-encoding of $A$ such that the top-left block of $U_\Phi$ corresponding to all the flag qubits beginning and ending on $\ket{0}$ is given by $P(A)$:
 \begin{equation}
     \label{eq:qsvt_block}
     \left(\bra{0}^{\otimes a}\otimes I\right) U_\Phi \left(\ket{0}^{\otimes a}\otimes I\right) = P(A) = \sum_\lambda P(\lambda)\ket{\lambda}\bra{\lambda}.
 \end{equation}
-\aitext{To construct $U_\Phi$, we replace each part of the QSP sequence (Eqn~\eqref{eq:qsp_sequence}) with its block encoded analogue.}
-\aitext{The signal operator $U(a)$ is replaced by the block encoding $U$, and the phase rotation $S(\phi)$ is replaced by $e^{i\phi(2\Pi - I)}$, where $\Pi = \ket{0}\bra{0}^{\otimes a}\otimes I$, which is simply $S(\phi)$ when the flag qubits are treated as a single qubit.}
-\aitext{This phase rotation is implemented on one additional QSVT ancilla by marking the top-left block with a multi-controlled NOT, applying $R_z(2\phi)$ and unmarking (Fig.~\ref{fig:qsvt_circuit}).}
-\aitext{Putting these together, the QSVT sequence is}
-\begin{equation}
-    \label{eq:qsvt_sequence}
-    U_\Phi = e^{i\phi_0(2\Pi - I)} \prod_{k=1}^{d} U\, e^{i\phi_k(2\Pi - I)},
-\end{equation}
-\aitext{which performs an independent QSP sequence with signal $\lambda$ on every eigenvalue simultaneously, and hence gives Eqn~\eqref{eq:qsvt_block}.}
 \aitext{For a general block encoding, QSVT instead alternates between $U$ and $U^\dagger$ and applies $P$ to the singular values of $A$, which gives QSVT its name \cite{Gilyen:2018khw}.}
 \aitext{Finally, starting the QSVT ancilla in $\ket{1}$ instead negates every phase, so Hadamard gates at the start and end of the circuit average $U_\Phi$ and $U_{-\Phi}$, and hence extract $p(A) = \operatorname{Re}\,P(A)$.}
 
@@ -236,7 +230,7 @@ QSVT generalises QSP to block-encoded matrices by treating the flag qubits as a 
     \label{theorem:qsvt}
     \aitext{Let $U = U^\dagger$ be a block encoding of a Hermitian matrix $A$, and let $p$ be a real polynomial of degree $d$ such that:}
     \begin{enumerate}[label=(\roman*)]
-        \item \aitext{$p$ has parity $d \bmod 2$ (i.e. it is even or odd), and}
+        \item \aitext{$p$ has parity $d \bmod 2$, and}
         \item \aitext{$|p(x)| \leq 1$ for all $x \in [-1, 1]$.}
     \end{enumerate}
     \aitext{Then there exist phase factors $\Phi \in \mathbb{R}^{d+1}$ such that a circuit using $d$ queries to $U$, $d+1$ phase rotations and one additional qubit is a block encoding of $p(A)$.}
@@ -244,31 +238,35 @@ QSVT generalises QSP to block-encoded matrices by treating the flag qubits as a 
 \aitext{The parity restriction can be lifted using generalised QSVT \cite{sunderhauf2023generalizedquantumsingularvalue}, which we utilise in Section~\ref{section:circuit}.}
 \aitext{It is important to note that the cost of QSVT is dominated by the $d$ queries to the block encoding, so a function which is only well approximated by a high degree polynomial is expensive to apply.}
 
-\paragraph*{\aitext{State preparation with QSVT.}}
-\aitext{McArdle et al. \cite{mcardleQuantumStatePreparation2022} utilise QSVT to prepare states with amplitudes $f(x)$ without any coherent arithmetic.}
-\aitext{They block encode a diagonal matrix $A = \sum_x a_x \ket{x}\bra{x}$ with entries $a_x \in [-1, 1]$ that are simple to compute, use QSVT to apply a polynomial satisfying $p(a_x) \approx f(x)$, and apply the result to the uniform superposition:}
+\subsection{\aitext{State preparation with QSVT}}
+QSVT can be used to efficently prepare states whose amplitudes can be approximated by a low degree polynomial \cite{mcardleQuantumStatePreparation2022}. This is achieved by efficently block encoding a diagonal matrix $A = \sum_x a_x \ket{x}\bra{x}$ with $a_x \in [-1, 1]$ and finding a polynomial $p$ such that $p(a_x) \approx c_x$ where $\frac{1}{\mathcal{N}}\sum_x c_x \ket{x}$ is the state we wish to approximate. Then by using QSVT to transform $A$ by $p$ and applying the resulting circuit to the uniform superposition we prepare:
 \begin{equation}
     \label{eq:qsvt_state_prep}
     \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} p(a_x)\ket{0}^{\otimes a}\ket{x} + \ket{\text{junk}}.
 \end{equation}
-\aitext{Hence, the desired state is prepared whenever the flag qubits are found in $\ket{0}^{\otimes a}$, which occurs with probability $P_{\text{succ}} = \frac{1}{N}\sum_x |p(a_x)|^2$.}
-\aitext{Using amplitude amplification \cite{grover_fast_1996}, this requires $O(1/\sqrt{P_{\text{succ}}})$ rounds, so the total cost is the degree of $p$ multiplied by $O(1/\sqrt{P_{\text{succ}}})$.} % TODO: cite Brassard, Hoyer, Mosca and Tapp (2002), not yet in references.bib
-\aitext{Therefore, we always rescale $p$ to be as large as possible whilst still satisfying $|p(x)| \leq 1$ (Section~\ref{section:state_prep}).}
-\aitext{This technique performs well for smooth functions, however, it falls down for functions with kinks or discontinuities, which require polynomials of very high degree.}
-\aitext{This is the problem we navigate around with piecewise QSVT in Chapter~\ref{section:piecewise_qsvt_main}.}
+Therefore, upon measuring all the flag qubits to be $0$ we have successfully prepared the desired state. This measurement outcome occurs with probability $\frac{1}{N}\sum_x |p(a_x)|^2$. We can further use amplitude amplification \cite{} to prepare the state with certainty at the cost of a deeper circuit. 
 
+This technique works well for smooth functions which are well approximated by a single low-degree polynomial, however, it is inefficent for functions with kinks or discontinuities. In Chapter~\ref{section:piecewise_qsvt_main} we navigate around this issue by presenting a new method that allows for functions well approximated by piecewise polynomials, and further demonstrate that this enables up to 50 times cheaper window state preparation.
 
 \section{\aitext{Thermal state preparation}}
 \label{section:thermal_background}
-\aitext{In Chapter~\ref{chapter:quantum_metropolis} we utilise BSI-QPE to revive the Quantum Metropolis algorithm \cite{Temme_2011}.}
-\aitext{In this section we review the classical Metropolis-Hastings algorithm, the quantum channels and detailed balance conditions used to analyse its quantum analogue, and the original Quantum Metropolis algorithm.}
+In Chapter~\ref{chapter:quantum_metropolis} we use BSI-QPE (Chapter~\ref{section:boostedphaseestimation}) to revive the Quantum Metropolis algorithm \cite{Temme_2011} after it is original proof was shown to rely upon an impossible primitive \cite{}. In this section we review the original Quantum Metropolis algorithm and the requisite background in quantum channels and detailed balance necessary for Chapter~\ref{chapter:quantum_metropolis}.
 
-\paragraph*{\aitext{Gibbs states.}}
-\aitext{A system with Hamiltonian $H$ in thermal equilibrium at inverse temperature $\beta$ is described by the Gibbs state}
+The Quantum Metropolis algorithm is a method for preparing Gibbs states. The Gibbs state is the state achieved when a system $H$ is in thermal equilibrium at inverse temperature $\beta$ as given by:
 \begin{equation}
     \label{eq:gibbs_state}
     \sigma_G = \frac{e^{-\beta H}}{Z}, \qquad Z = \text{Tr}\left[e^{-\beta H}\right].
 \end{equation}
+This state is of considerable interest as studying it reveals properties of the physical system at finite temperatures. It also reduces to the ground state in the limit of low temperature (given by $\beta \rightarrow \infty$). However, it is unfortunately challenging to prepare.
+
+In classical systems, Gibbs states are also theoretically hard to sample with no known general provable polynomial time algorithms.  However, this has not prevented classical Gibbs sampling from being used successfully in practice for over seventy years. The most common method for classically sampling Gibbs states is Markov chain Mone Carlo (MCMC) \cite{}, and particular the Metropolis-Hastings algorithm \cite{}. 
+
+Metropolis-Hastings works by setting up a Markov chain with transition probabilitys $P_{ij}$ such that it has a stationary distribution given by $\pi_i = e^{-\beta E_i}$. 
+
+
+\paragraph*{\aitext{Gibbs states.}}
+\aitext{A system with Hamiltonian $H$ in thermal equilibrium at inverse temperature $\beta$ is described by the Gibbs state}
+
 \aitext{In the eigenbasis $H\ket{\psi_j} = E_j\ket{\psi_j}$ the Gibbs state is diagonal, $\sigma_G = \sum_j \frac{e^{-\beta E_j}}{Z}\ket{\psi_j}\bra{\psi_j}$, and so it is a classical (Boltzmann) probability distribution over the energy eigenstates.}
 \aitext{The difficulty is that we do not know these eigenstates, and so we cannot simply sample from this distribution.}
 
