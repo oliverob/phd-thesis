@@ -117,6 +117,7 @@ Any technique which suppresses the tails of QPE below those of textbook QPE we r
 For coherent QPE, where the estimate is used in further quantum computation, boosting is of paramount importance, as any non-negillible tails propogate errors through the rest of the algorithm. For example, in Chapter~\ref{chapter:quantum_metropolis} we show that the ``fat tails'' can cause updates to be accepted with the wrong probability and hence unboosted QPE is insufficent for our proof of approximate detailed balance. However, it is important to note that for incoherent or iterative QPE, where the estimate is immediately measured out, we can simply deal with ``fat tails'' by taking the median of repeated samples. \aitext{In fact, one of the earliest techniques for coherently boosting QPE involved repeating QPE many times into separate ancilla registers and then computing a coherent median of all the estimates \cite{nagaj2009fast}.} This is an effective technique, however it is very expensive both in terms of circuit depth and qubit requirements. Another approach to boosting QPE is given by using QSVT \cite{rall2021faster}, however a detailed comparision \cite{greenaway2024case} found that this approach compares unfavourably to the window state method we describe below.
 
 \subsection{\aitext{Boosting with window states.}}
+\label{section:windowboostedQPE}
 We can boost QPE by simply replacing the uniform superposition in step 1 with a \emph{window state} (a state with amplitudes given by \emph{window function} with exponentially decaying Fourier coefficents). To see how this works let us consider preparing the following state into the ancilla register instead of the uniform superposition:
 \begin{equation}
     \frac{1}{\sqrt{N}}\sum_{k=0}^{N-1}\alpha(k)\ket{k}\ket{\psi_j}
@@ -248,9 +249,9 @@ Therefore, upon measuring all the flag qubits to be $0$ we have successfully pre
 
 This technique works well for smooth functions which are well approximated by a single low-degree polynomial, however, it is inefficent for functions with kinks or discontinuities. In Chapter~\ref{section:piecewise_qsvt_main} we navigate around this issue by presenting a new method that allows for functions well approximated by piecewise polynomials, and further demonstrate that this enables up to 50 times cheaper window state preparation.
 
-\section{\aitext{Thermal state preparation}}
+\section{\aitext{Quantum Metropolis Sampling}}
 \label{section:thermal_background}
-In Chapter~\ref{chapter:quantum_metropolis} we use BSI-QPE (Chapter~\ref{section:boostedphaseestimation}) to revive the Quantum Metropolis algorithm \cite{Temme_2011} after it is original proof was shown to rely upon an impossible primitive \cite{}. In this section we review the original Quantum Metropolis algorithm and the requisite background in quantum channels and detailed balance necessary for Chapter~\ref{chapter:quantum_metropolis}.
+In Chapter~\ref{chapter:quantum_metropolis} we use BSI-QPE (Chapter~\ref{section:boostedphaseestimation}) to revive the Quantum Metropolis algorithm \cite{Temme_2011} after its original proof was shown to rely upon an impossible primitive \cite{}. In this section we review the original Quantum Metropolis algorithm and the requisite background in quantum channels and detailed balance necessary for Chapter~\ref{chapter:quantum_metropolis}.
 
 The Quantum Metropolis algorithm is a method for preparing Gibbs states. The Gibbs state is the state achieved when a system $H$ is in thermal equilibrium at inverse temperature $\beta$ as given by:
 \begin{equation}
@@ -261,73 +262,55 @@ This state is of considerable interest as studying it reveals properties of the 
 
 In classical systems, Gibbs states are also theoretically hard to sample with no known general provable polynomial time algorithms.  However, this has not prevented classical Gibbs sampling from being used successfully in practice for over seventy years. The most common method for classically sampling Gibbs states is Markov chain Mone Carlo (MCMC) \cite{}, and particular the Metropolis-Hastings algorithm \cite{}. 
 
-Metropolis-Hastings works by setting up a Markov chain with transition probabilitys $P_{ij}$ such that it has a stationary distribution given by $\pi_i = e^{-\beta E_i}$. 
-
-
-\paragraph*{\aitext{Gibbs states.}}
-\aitext{A system with Hamiltonian $H$ in thermal equilibrium at inverse temperature $\beta$ is described by the Gibbs state}
-
-\aitext{In the eigenbasis $H\ket{\psi_j} = E_j\ket{\psi_j}$ the Gibbs state is diagonal, $\sigma_G = \sum_j \frac{e^{-\beta E_j}}{Z}\ket{\psi_j}\bra{\psi_j}$, and so it is a classical (Boltzmann) probability distribution over the energy eigenstates.}
-\aitext{The difficulty is that we do not know these eigenstates, and so we cannot simply sample from this distribution.}
-
-\paragraph*{\aitext{Classical Metropolis-Hastings.}}
-\aitext{Classically, thermal distributions are sampled using Markov chain Monte Carlo.} % TODO: cite Metropolis et al. (1953) and Hastings (1970), not yet in references.bib
-\aitext{A Markov chain with transition probabilities $T(y|x)$ has $\pi$ as a stationary distribution if $\sum_x T(y|x)\pi(x) = \pi(y)$ for all $y$.}
-\aitext{A sufficient (but not necessary) condition is detailed balance:}
+Metropolis-Hastings works by setting up a Markov chain with transition probabilites $P_{ij}$ such that it has a unique stationary distribution given by $\pi_i = \frac{1}{Z}e^{-\beta E_i}$ ensuring the Markov chain converges to this Gibbs state. The Gibbs state is guaranteed to be a stationary state by choosing the transiition probabilities so they are in detailed balance with respect to $\pi$:
 \begin{equation}
     \label{eq:classical_detailed_balance}
-    T(y|x)\,\pi(x) = T(x|y)\,\pi(y) \qquad \text{for all } x, y.
+    P_{ij}\pi_j = P_{ji}\pi_i
 \end{equation}
-\aitext{Summing Eqn~\eqref{eq:classical_detailed_balance} over $x$ and using $\sum_x T(x|y) = 1$ gives stationarity.}
-\aitext{The Metropolis-Hastings algorithm achieves detailed balance with respect to the Gibbs distribution $\pi(x) \propto e^{-\beta E_x}$ by proposing a move $x \rightarrow y$ with a symmetric probability $q(y|x) = q(x|y)$ and accepting it with probability}
+We can clearly see how this is sufficent to ensure $\pi$ is a stationary state:
 \begin{equation}
-    \label{eq:metropolis_acceptance}
-    f_{xy} = \min\left(1, e^{-\beta(E_y - E_x)}\right),
+    (P\pi)_j = \sum_i P_{ji}\pi_i = \sum_i P_{ij}\pi_j = \pi_j \sum_i P_{ij} = \pi_j,
 \end{equation}
-\aitext{otherwise remaining at $x$.}
-\aitext{Then $T(y|x)\pi(x) \propto q(y|x)\min\left(e^{-\beta E_x}, e^{-\beta E_y}\right)$, which is symmetric in $x$ and $y$.}
-\aitext{If the chain is also ergodic (i.e. irreducible and aperiodic) then the Gibbs distribution is its unique stationary distribution, and the chain converges to it from any initial state.}
-\aitext{However, detailed balance says nothing about how quickly this happens, which depends on the mixing time of the chain.}
-\aitext{It is important to note that the classical algorithm relies upon two operations which are not freely available on a quantum computer: knowing the energy of the current state exactly, and returning to the previous state when a move is rejected.}
+as $\sum_i P_{ij} = 1$. For $\pi_i = \frac{1}{Z}e^{-\beta E_i}$ a suitable choice of $P_{ij}$ is $\min(1, e^{-\beta (E_i - E_j)})$. To set up a Markov chain with these transition probabilities the Metropolis-Hasting algorithm proposes a random move, measures the energy of the state before and after the move and then accepts the move with probability $\min(1, e^{-\beta (E_{\text{after}} - E_{\text{before}})})$. If the chain is also ergodic then $\pi$ is the unique stationary state and the chain will converge to it from any intial state.
 
-\paragraph*{\aitext{Quantum channels.}}
-\aitext{The quantum analogue of a transition matrix is a quantum channel: a completely positive trace-preserving (CPTP) map $\mathcal{E}$.}
-\aitext{Every completely positive map can be written in Kraus form $\mathcal{E}[\rho] = \sum_j A_j\rho A_j^\dagger$, and it is trace-preserving if and only if $\sum_j A_j^\dagger A_j = I$.}
-\aitext{Its adjoint $\mathcal{E}^\dagger[X] = \sum_j A_j^\dagger X A_j$ (the Heisenberg picture) is defined by $\text{Tr}\left[X\mathcal{E}[\rho]\right] = \text{Tr}\left[\mathcal{E}^\dagger[X]\rho\right]$, and so $\mathcal{E}$ is trace-preserving if and only if $\mathcal{E}^\dagger[I] = I$.}
-\aitext{We write $\|X\|$ for the operator norm (the largest singular value) and $\|X\|_*$ for the trace norm (the sum of the singular values), so that $\frac{1}{2}\|\rho - \sigma\|_*$ is the trace distance between two states.}
-\aitext{The distance between two maps is measured with the diamond norm $\|\mathcal{M}\|_\diamond = \max_{X} \|(\mathcal{M}\otimes\mathcal{I})[X]\|_*$, where the maximum is over operators $X$ with $\|X\|_* \leq 1$ on the system and an ancilla of the same dimension.}
-\aitext{Every channel has at least one fixed point $\mathcal{E}[\sigma] = \sigma$.}
-\aitext{As in the classical case, showing that this fixed point is unique, and that it is reached quickly, requires an additional mixing condition (Theorem~\ref{theorem:error_bound}).}
+The Quantum Metropolis algorithm operates under analogous principles:
+\begin{itemize}
+    \item The quantum analogue of a transition matrix is a completely positive trace-preserving (CPTP) map. CPTP maps act on density matrices and we can write every CPTP map $\mathcal{M}$ in terms of Kraus operators $A_a$ ($\mathcal{M}[\rho] = \sum_a A_a \rho A_a^{\dagger}$) with $\sum_a A_a^{\dagger}A_a = \mathcal{I}$. Further, the adjoint of a CPTP map is given by $\mathcal{M}^{\dagger}[\rho] = \sum_a A_a^{\dagger} \rho A_a$. 
+    \item There are many different quantum generalisations of detailed balance, here we focus on KMS-quantum detailed balance. A map $\mathcal{M}$ satisfies KMS-quantum detailed balance with respect to $\sigma$ if:
+    \begin{equation}
+            \label{eq:kms_detailed_balance}
+     \mathcal{M}\left[\sigma^{\frac{1}{2}}X\sigma^{\frac{1}{2}}\right]  = \sigma^{\frac{1}{2}}\,\mathcal{M}^\dagger[X]\,\sigma^{\frac{1}{2}}
+    \end{equation}
+    for all operators $X$. If we take $X= \mathbb{I}$ then this simplifies to $ \mathcal{M}[\sigma] = \sigma$ and hence $\sigma$ is a stationary state of the map $\mathcal{M}$. Therefore, again if $\mathcal{M}$ is ergodic we have that $\sigma$ is a unique fixed point of $\mathcal{M}$ and the map converges to $\sigma$ from any initial state. By taking $\sigma = \sigma_G$ we can prove convergence to the Gibbs state by proving KMS-quantum detailed balance.
 
-\paragraph*{\aitext{Quantum detailed balance.}}
-\aitext{We would like a condition on $\mathcal{E}$ which, like classical detailed balance, can be checked transition by transition and implies that $\sigma_G$ is a fixed point.}
-\aitext{As density matrices do not commute in general, there are several inequivalent quantum generalisations of detailed balance \cite{temme2010chi}.}
-\aitext{The one we utilise is Kubo-Martin-Schwinger (KMS) detailed balance.}
-\aitext{A map $\mathcal{E}$ satisfies KMS detailed balance with respect to a state $\sigma$ if}
-\begin{equation}
-    \label{eq:kms_detailed_balance}
-    \sigma^{\frac{1}{2}}\,\mathcal{E}^\dagger[X]\,\sigma^{\frac{1}{2}} = \mathcal{E}\left[\sigma^{\frac{1}{2}}X\sigma^{\frac{1}{2}}\right] \qquad \text{for all operators } X,
-\end{equation}
-\aitext{or equivalently if $\mathcal{E}^\dagger$ is self-adjoint with respect to the KMS inner product $\langle X, Y\rangle_\sigma = \text{Tr}\left[X^\dagger\sigma^{\frac{1}{2}}Y\sigma^{\frac{1}{2}}\right]$ \cite{temme2010chi,Kastoryano2014QuantumGS}.}
-\aitext{Setting $X = I$ and using $\mathcal{E}^\dagger[I] = I$ gives $\sigma = \mathcal{E}[\sigma]$.}
-\aitext{Hence, just as in the classical case, KMS detailed balance implies that $\sigma$ is a fixed point of $\mathcal{E}$.}
-\aitext{In Chapter~\ref{chapter:quantum_metropolis} we write the two sides of Eqn~\eqref{eq:kms_detailed_balance} as $\mathcal{E}^*_\sigma[X]$ and $\mathcal{E}_\sigma[X]$, and relax the equality to an approximate version which accounts for the tails of BSI-QPE.}
+    In Chapter~\ref{chapter:quantum_metropolis} we prove our modified Quantum Metropolis algorithm satisfies an approximate version of KMS-quantum detailed balance, and hence that $\sigma_G$ is approximately stationary. We can only prove approximate quantum detailed balance as the non-zero tails of QPE prevent us from exactly resolving the energy of states.
+\end{itemize}
 
-\paragraph*{\aitext{The Quantum Metropolis algorithm.}}
-\aitext{Temme et al. \cite{Temme_2011} constructed a quantum analogue of Metropolis-Hastings, using QPE to access the energies of the unknown eigenstates.}
-\aitext{Each update of the original algorithm proceeds as follows:}
-\begin{enumerate}
-    \item \aitext{Measure the energy of the current state with QPE, obtaining an estimate $E_a$.}
-    \item \aitext{Apply a unitary $C$ drawn at random from a set $\mathcal{C}$ according to a measure satisfying $d\mu(C) = d\mu(C^\dagger)$, which plays the role of the symmetric proposal $q(y|x) = q(x|y)$.}
-    \item \aitext{Coherently estimate the new energy $E_b$ with QPE, and use it to rotate an acceptance qubit so that it is found in $\ket{1}$ with probability $f_{ab} = \min\left(1, e^{-\beta(E_b - E_a)}\right)$.}
-    \item \aitext{Measure the acceptance qubit.} \aitext{If the move is accepted, the update is complete.}
-    \item \aitext{If the move is rejected, return the system to a state with the original energy $E_a$ (rewinding).}
+The Quantum Metropolis algorithm follows the same steps as the Metropolis-Hastings algorithm of proposing a move and accepting or rejecting with a probability dependent upon the energies of the state before and after the move, however, it has to overcome some uniquely quantum challenges:
+\begin{itemize}
+    \item On a quantum computer we cannot exactly resolve the energy of an eigenstate. This is the central issue of this chapter. The best we can do is using boosted QPE to ensure that we know the energy to within a given resolution with a high probability.
+    \item On a quantum computer measurements are irrevisible. Therefore, we cannot measure the energy after a move and then conditionally ``undo'' the move. The Quantum Metropolis Sampling algorithm \cite{Temme_2011} navigates around this by not measuring the full energy before and after the move but rather measuring a single qubit prepared such that it has outcome $1$ with probability given by $\min(1, e^{-\beta (E_{\text{after}} - E_{\text{before}})})$. However, this is still a measurement and hence typically irrevisible. In \cite{Temme_2011} they using a Marriott-Watrous rewinding scheme to return to ``undo'' the move upon rejection. This rewinding scheme only works if we reuse the ancilla qubits used in our QPE measurements in subsequent QPE measurements without resetting. Therefore, the window-state boosted QPE described in Section~\ref{section:windowboostedQPE} is unsufficent and we need the boosted state-independent QPE protcol we introduce in Section~\ref{section:boostedphaseestimation}. The original formulation \cite{Temme_2011} instead boosted QPE by taking the coherent median of many QPE applications, however, their analysis implicitly assumed that the difference between the medians of two sets is close to the median of their componentwise differences, which does not hold in general.
+\end{itemize}
+
+The Quantum Metropolis algorithm consists of repeatedly applying the same update step procedure, which in the original formulation \cite{Temme_2011} is as follows:
+\begin{enumerate}[itemsep=0pt, parsep=0pt]
+    \item Apply QPE to record the energy of the initial eigenstate in register $A$.
+    \item \aitext{Draw} a random unitary move $C$ \aitext{from} a probability measure with equal probability of drawing $C$ and $C^{\dagger}$ (i.e. $d\mu(C) = d\mu(C^\dagger)$).
+    \item \aitext{\textsc{Propose}: apply $C$ to the system,} apply QPE to record the energy of the new state into register $B$\aitext{, and then} apply the following rotation to an ancilla qubit initialised to $\ket{0}$, controlled on $a$ in register $A$ and $b$ in register $B$:
+    \begin{equation}
+        W(a,b) = \begin{pmatrix} \sqrt{1-f(a,b)} & \sqrt{f(a,b)} \\ \sqrt{f(a,b)} & -\sqrt{1-f(a,b)} \end{pmatrix}, \qquad f(a,b) = \min\left(1, e^{-\beta(b-a)}\right).
+    \end{equation}
+    \aitext{Hence, the ancilla is in $\ket{1}$ with probability $f(a,b)$, and as $W$ is real and symmetric it is its own inverse.}
+    \item \aitext{\textsc{Measure}: measure the ancilla, and follow one of two branches depending on the outcome:}
+    \begin{description}[itemsep=0pt, parsep=0pt, topsep=0pt, font=\normalfont\itshape]
+        \item[\aitext{Accept (outcome $1$):}] Perform inverse QPE using register $B$. \aitext{Then, measure registers $A$ and $B$ and return to step 1 to begin the next update step.}
+        \item[\aitext{Reject (outcome $0$):}] We attempt to ``undo'' the move $C$ using the following rewinding procedure:
+        \begin{enumerate}[itemsep=0pt, parsep=0pt, topsep=0pt]
+            \item \aitext{\textsc{Undo}:} attempt to ``undo'' the move by applying the controlled rotation $W$ again, then inverse QPE using register $B$ followed by $C^{\dagger}$.
+            \item \aitext{\textsc{Compare}:} apply QPE to store the energy of the current state into register $B$. Coherently compare if register $B$ contains the same energy as register $A$ \aitext{(up to a chosen tolerance), and read out the result via a single qubit measurement.} Then, apply inverse QPE using register $B$.
+            \item \aitext{If \textsc{Compare} found the same energy then we have successfully returned to the original energy level, so we can measure registers $A$ and $B$ and then return to step 1 to begin the next update step.} Otherwise, we repeat \aitext{\textsc{Propose}, \textsc{Measure}, \textsc{Undo} and \textsc{Compare}} using the same $C$ until \aitext{\textsc{Compare}} finds that $A$ and $B$ have the same energy. During this rewinding process we ignore the outcome of \aitext{\textsc{Measure}} and always follow the reject branch. \aitext{If this has not succeeded after a fixed maximum number of attempts $n^*$, we discard the sample and restart the algorithm.} As we reuse all the ancillas in every step the two single qubit measurements act as binary projective measurements, hence by Jordan's Lemma \cite{} the probability of failing to successfully return to the original energy within $n^*$ steps is approximately bounded by $\frac{1}{2e(n^*+1)} \cite{}$
+        \end{enumerate}
+    \end{description}
 \end{enumerate}
-\aitext{Rejection is the principal challenge of the quantum algorithm.}
-\aitext{Classically we would simply revert to a stored copy of the previous state, but the no-cloning theorem rules out such a copy, and measuring the acceptance qubit has disturbed the state.}
-\aitext{Luckily, Temme et al. showed that the state can be recovered using the technique of Marriott and Watrous \cite{MarriottWatrous}: alternate between the acceptance measurement $Q$ and a measurement $P$ of whether the energy is $E_a$, until $P$ reports the original energy (or a maximum number of attempts is reached).}
-\aitext{Their analysis utilised Jordan's lemma, which states that the Hilbert space decomposes into one- and two-dimensional subspaces which are invariant under both projectors, so the alternating measurements never leave the subspace in which they began.}
 
-\aitext{The energy register is reused by every measurement during rewinding without being reset, and so every QPE in the algorithm must be coherent and state-independent (Section~\ref{section:qpe_background}).}
-\aitext{The original algorithm assumed a boosted shift-invariant QPE protocol, which was later proven to be impossible \cite{chen2023quantumthermalstatepreparation}, and its analysis assumed perfect energy estimates, neglecting the tails of QPE.}
-\aitext{Chapter~\ref{chapter:quantum_metropolis} resolves both of these issues using BSI-QPE.}
+In Chapter~\ref{chapter:quantum_metropolis} we extend this algorithm to use our BSI-QPE protocol and prove that the modified algorithm satsifies approximate quantum detailed balance.
