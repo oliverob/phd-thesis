@@ -1,0 +1,48 @@
+% ******************************* Thesis Preface *******************************
+% Referred to by the Declaration ("except as declared in the preface").
+% Lists the publications each chapter is based on and states the author's own
+% contribution to each co-authored paper.
+
+\chapter*{\aitext{Preface}}
+\label{chapter:preface}
+
+This thesis contains six chapters of original research each based on one of six first-author publications. Most of the content of these chapters is taken verbatim from the original publications which were predominantly written by me. Below I list the publication each chapter is adapted from and my contributions to each of them:
+
+\begin{enumerate}
+    \item O.~O'Brien and S.~Strelchuk, \textit{Ultrafast hybrid fermion-to-qubit mapping}, Phys. Rev. B \textbf{109}, 115149 (2024) \cite{PhysRevB.109.115149}. (Chapter~\ref{section:hybrid_mappings})
+    
+    I conceived the original idea of combining the Jordan-Wigner transformation with the Bravyi-Kitaev mapping to produce a new Hybrid mapping. I wrote the code and performed the analysis. Sergii Strelchuk suggested extending the hybrid mapping to incorporate auxiliary qubit mappings leading to the Hybrid\+ mapping, which I developed. Sergii Strelchuk supervised the project, contributed to discussions throughout and edited the manuscript.
+
+    \item O.~O'Brien, L.~Lootens and F.~Verstraete, \textit{Local Jordan-Wigner transformations and topological sectors on the torus}, Phys. Rev. B \textbf{111}, 115126 (2025) \cite{PhysRevB.111.115126}. (Chapter~\ref{section:local_jw_torus})
+    
+    I designed the graphical fermionic PEPO method for constructing fermion-to-qubit maps (Section~\ref{section:pepoconstruction}) and used this to fully characterise a 2D fermion-to-qubit mapping (Section~\ref{section:squarelatticePEPO}). Frank Verstraete proposed the original idea of expressing fermion-to-qubit maps using tensor networks and calculated the entires in Table~\ref{tab:cycle_mapping}. Laurens Lootens provided the understanding of twists and charge sectors in Section~\ref{section:pepo_1d}. The discussion of how the Jordan-Wigner transformation produces a unitary mapping with a single unified boundary condition and Section~\ref{section:pepo_unitarity} arose from mutual discussion amongst all three authors. Frank Verstraete supervised the project and all authors contributed to the editing of the manuscript.
+    
+    \aitext{In this thesis I extend beyond the original publication to show how the same methodology constructs a range of existing fermion-to-qubit mappings and allows a fermion-to-qubit mapping to be modified dynamically during a computation.} This extension is entirely my own work.
+
+    \item O.~O'Brien and C.~S{\"u}nderhauf, \textit{Quantum state preparation via piecewise QSVT}, Quantum \textbf{9}, 1786 (2025) \cite{o2025quantum}. (Chapter~\ref{section:piecewise_qsvt_main})
+    
+    I proposed the idea of using flexible region sizes via variable unary iteration and the quantum circuit needed to implement the corresponding piecewise exact linear block encoding. I developed all the code, examples, resource costs, theorems and proofs. Christoph S{\"u}nderhauf conceived the original idea of using piecewise polynomials within QSVT and developed a circuit for implementing this with fixed region sizes. He also supervised the project by checking each proof in detail, contributing to discussions, suggesting next steps and editing the manuscript.
+
+    \item O.~O'Brien, R.~Achutha and F.~Verstraete, \textit{Quantum Metropolis Sampling via Boosted Phase Estimation on Arbitrary Ancilla States}. arXiv ... \aitext{\cite{obrien_quantum_metropolis}}. (Chapter~\ref{chapter:quantum_metropolis})
+    
+    I invented the BSI-QPE protocol, including the novel window functions it requires. I modified the Quantum Metropolis algorithm to work using the BSI-QPE protocol. I created a new definition of approximate quantum detailed balance and proved that the modified algorithm is in approximate quantum detailed balance with respect to the Gibbs state. Except where stated below, I developed all the proofs and lemmas. Frank Verstraete, co-author of the original Quantum Metropolis algorithm \cite{temme_quantum_2011}, supervised and proposed the project based on his belief that it should be possible to navigate around the no-go theorem in \cite{chen2023quantumthermalstatepreparation}. Rakesh Achutha contributed to discussions, checked the proofs in great detail and went through the manuscript with me line by line. All authors contributed to editing the manuscript.
+
+    Claude Opus 5.5 (Anthropic) and GPT-6 Astra (OpenAI) were used to check proofs throughout the manuscript. They did not contribute to the paper's central results, including the BSI-QPE protocol, the Quantum Metropolis construction built on it, and the proof that this construction approximately preserves the Gibbs state. However, they did contribute to specific technical results: they supplied the proof of Lemma~\ref{lemma:summed-history-reversal} (history reversal), improved the lower bound on $\nu$ in Lemma~\ref{lemma:appendixc}, and helped convert my arguments for Lemmas~\ref{lemma:0}, \ref{lemma:1}, \ref{lemma:3} and \ref{lemma:wdrift} into rigorous proofs. Beyond these lemmas, their contribution was limited to proofreading and proof checking. The authors checked all AI-generated content and take full responsibility for the manuscript's correctness.
+
+    \item O.~O'Brien, \textit{Solving a non-abelian hidden subgroup problem on a trapped-ion quantum computer: the power of the measurement basis}, arXiv:2611.06716 (2026) \cite{obrien_nonabelian_hsp}. (Chapter~\ref{section:nonabelian_hsp})
+    
+    I am the sole author of this manuscript. I conceived and designed the study, carried out the experiments and analysis. Frank Verstraete supported my grant proposal to FormationQ for access to the IonQ trapped-ion quantum computer.
+    
+    The code used for circuit generation and compilation, classical-baseline enumeration, decoding, uncertainty analysis and figure generation was written with the assistance of Claude Opus 5.5 (Anthropic). Claude was also used to generate the circuit diagrams and to review the manuscript before submission. I checked and validated all code and results, and take full responsibility for the content of this paper.
+
+    \item O.~O'Brien, A.~Ueda, E.~Granet, H.~Dreyer and F.~Verstraete, \textit{Monopoles, Scattering and Generalized Symmetries on a Quantum Computer}, arXiv:2611.07960 (2026) \cite{obrien_duality_scattering}. (Chapter~\ref{section:duality_scattering})
+   
+    I developed the novel wavepacket preparation technique, designed the experimental implementation (e.g. ground state preparation, measurement protocol), chose the experimental parameters (e.g. evolution times, \aitext{Trotter} steps, shot count), wrote the code and executed the experiment. \aitext{Atsushi Ueda and Frank Verstraete initiated the collaboration with Quantinuum, building on their recent work \cite{ueda2025}.} \aitext{Atsushi Ueda derived the impurity-model Hamiltonians, provided MPS simulations of these models and guided the physical interpretation of the results throughout.} \aitext{He also suggested the use of second-order Trotterisation, wrote the introduction and contributed substantially to the writing and presentation of the manuscript.} \aitext{Etienne Granet and Henrik Dreyer advised on how to get the best out of Quantinuum's quantum computers, reviewed the quantum circuits before the hardware runs and provided detailed feedback on the analysis and the manuscript.} Frank Verstraete supervised the project and all authors contributed to discussions and to editing the manuscript.
+
+    \aitext{Claude Opus 5.5 (Anthropic) assisted with writing the code for the noiseless circuit simulations and the implementation of the unary quantum Fourier transform circuit, and was used to refine the styling of the figures.} \aitext{I checked and validated all code and results, and take full responsibility for the content of this paper.}
+
+\end{enumerate}
+
+% TODO: declare any use of generative AI in writing this thesis itself (e.g. drafting and editing
+% assistance), and how you reviewed it. The Declaration refers to this preface for that statement.
+% TODO: check whether AI tools were used in any of the other papers, and declare it here if so.
